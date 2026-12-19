@@ -5,7 +5,7 @@
 // =====================================================================
 window.SCN_CONFIG = {
   // Project URL, dạng https://abcdxyz.supabase.co
-  SUPABASE_URL: "https://yssbjsloahnqmmvlaplx.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://yssbjsloahnqmmvlaplx.supabase.co",
 
   // Khóa công khai: "anon public" hoặc "Publishable key" (sb_publishable_...).
   // Khóa này được phép để công khai trên web. TUYỆT ĐỐI KHÔNG dùng khóa
