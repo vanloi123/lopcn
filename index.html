@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sổ chủ nhiệm</title>
-<meta name="theme-color" content="#ffd84a">
+<meta name="theme-color" content="#0066FF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef0f2);--mute:light-dark(#5b6472,#9aa3ad);--line:light-dark(#e4e7ea,#262c34);--soft:light-dark(#f4f5f6,#181d24);--acc:#ffd84a;--ai:#101418;--ok:light-dark(#1d7a4c,#62d39b);--okb:light-dark(#e2f4ea,#16301f);--bad:light-dark(#b42318,#ff8f85);--badb:light-dark(#fde8e6,#3a1d1b);--navh:0px}
+:root{color-scheme:light dark;--pri:#0066FF;--pri2:light-dark(#0052D4,#3D8BFF);--pris:light-dark(#EAF2FF,#12264A);--sec:#00B8A9;--secs:light-dark(#E3F8F5,#0D2E2B);--secd:light-dark(#00806F,#3FD9C5);--page:light-dark(#F3F6FB,#0A0F1C);--bg:light-dark(#fff,#111829);--ink:light-dark(#0B1A33,#E8EEF8);--mute:light-dark(#5A6A84,#93A3BD);--line:light-dark(#E3E9F2,#222C44);--soft:light-dark(#EEF3FA,#18223A);--acc:var(--pri);--ai:#fff;--ok:var(--secd);--okb:var(--secs);--bad:light-dark(#b42318,#ff8f85);--badb:light-dark(#fde8e6,#3a1d1b);--navh:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:17px;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{font-size:16px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);width:100%}textarea{min-height:84px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -86,7 +86,7 @@ body.locked .app,body.locked .bnav{display:none}
    <button class="pill busy" id="sync" type="button"><span class="dot"></span><span id="syncTxt">Đang kết nối…</span></button>
    <button class="who" id="whoBtn" type="button" aria-label="Đổi người dùng"><span class="av" id="whoAv">?</span><span id="whoName">Chọn tên</span></button>
   </div>
-  <div class="offbar" id="rolebar" style="background:var(--acc);color:var(--ai)"><span id="roleTxt"></span> <button class="btn sm" id="roleBtn" style="min-height:30px;margin-left:8px;background:var(--ai);color:#fff;border-color:var(--ai)" hidden></button></div>
+  <div class="offbar" id="rolebar" style="background:var(--pri);color:#fff"><span id="roleTxt"></span> <button class="btn sm" id="roleBtn" style="min-height:32px;margin-left:8px;background:#fff;color:var(--pri);border-color:#fff" hidden></button></div>
   <div class="offbar" id="offbar">Đang ngoại tuyến — mọi thay đổi vẫn được lưu trên máy này và tự gửi khi có mạng.</div>
   <main>
 
@@ -240,7 +240,7 @@ details.more{border:1px solid var(--line);border-radius:16px;padding:4px 16px;ma
 .preset button{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:50px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;cursor:pointer;text-align:left;font-size:14px}
 .preset button b{font-size:16px}.pos{color:var(--ok)}.neg{color:var(--bad)}
 .plog{display:grid}.plog div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.plog div span{flex:1}
-pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font:14px/1.6 Manrope,sans-serif;margin:10px 0}
+pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font:14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;margin:10px 0}
 </style>
 <style>
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
@@ -356,7 +356,7 @@ pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:1
      <li>Đăng nhập xong, các em chọn đúng tên mình. Một tên chỉ gắn với một tài khoản.</li>
      <li>Vào mục <b>Học sinh</b>, lọc “Chờ xác nhận” và bấm <b>Xác nhận</b>. Học sinh chỉ xem và ghi được dữ liệu lớp sau bước này; quyền cán sự đi theo chức vụ trong danh sách.</li>
     </ol>
-    <p class="small mute" style="margin:10px 0 0">Em nào quên mật khẩu: mở tên em đó trong mục Học sinh → <b>Đặt lại mật khẩu</b>. Danh sách lớp, phòng KTX, cài đặt và thông tin riêng chỉ tài khoản giáo viên sửa và xem được — máy chủ chặn mọi tài khoản khác.</p></div></div>
+    <p class="small mute" style="margin:10px 0 0">Em nào quên mật khẩu: mở tên em đó trong mục Học sinh → <b>Đặt lại mật khẩu</b>. Danh sách lớp, phòng KTX, cài đặt và thông tin riêng chỉ tài khoản giáo viên sửa và xem được — máy chủ chặn mọi tài khoản khác.</p></div>
    <div class="card"><h3>Chuyển dữ liệu không cần mạng</h3>
     <p class="small mute" style="margin:8px 0 12px">Máy mất mạng: bấm “Tạo mã” rồi gửi đoạn mã qua SMS hoặc Bluetooth. Máy nhận dán mã vào và bấm “Nhận” — dữ liệu hiện ngay và tự đồng bộ khi có mạng. Ảnh không đi kèm mã, ảnh tự tải lên khi máy gốc có mạng.</p>
     <div class="row"><button class="btn acc" id="pkMake">Tạo mã</button><button class="btn" id="pkCopy">Sao chép</button></div>
@@ -391,6 +391,103 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop
 <input type="file" id="photoIn" accept="image/*" multiple hidden>
 <input type="file" id="listIn" accept=".xlsx,.xls,.csv,.txt,.ods" hidden>
 
+<style id="theme">
+/* ===== Giao diện: xanh #0066FF + xanh ngọc #00B8A9 ===== */
+body{background:var(--page);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.02em}
+input,select,textarea{border-color:var(--line);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.btn{border-radius:12px;transition:background .15s,border-color .15s,transform .05s,box-shadow .15s}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--pri) 30%,transparent)}
+.btn.acc{background:var(--pris);border-color:transparent;color:var(--pri2)}
+@media(hover:hover){.btn:hover{border-color:var(--pri)}.btn.pri:hover{background:var(--pri2)}.btn.acc:hover{background:color-mix(in srgb,var(--pri) 16%,var(--bg))}.btn.ghost:hover{background:var(--soft);border-color:transparent}}
+.card,.kpi,.task,.ck,.rcard,.rblock,.day,.ti,.qa button,.qa a,details.more,.money .card,.chatbox{background:var(--bg);border-color:var(--line);box-shadow:0 1px 2px rgb(16 40 90/.04),0 6px 20px rgb(16 40 90/.05)}
+.empty{background:var(--bg)}
+/* khung ứng dụng */
+.app{grid-template-columns:252px minmax(0,1fr)}
+aside{background:var(--bg);height:100dvh;padding:20px 14px;gap:2px}
+.brand b{font-weight:800}
+.mark{background:linear-gradient(135deg,var(--pri),#2E8BFF 60%,var(--sec));color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--pri) 35%,transparent)}
+.nv{color:var(--mute);font-weight:600;border-radius:12px;padding:11px 12px}
+.nv svg{flex:none}
+@media(hover:hover){.nv:hover{background:var(--soft);color:var(--ink)}}
+.nv[aria-current]{background:var(--pris);color:var(--pri2);font-weight:700}
+.cnt{background:#FF4D5E;color:#fff}
+.topbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.pill{background:var(--soft)}.pill.on .dot{background:var(--sec)}
+.who{background:var(--bg)}
+.av{background:var(--pri);color:#fff}
+main{margin-inline:auto;max-width:1200px}
+.offbar{background:var(--ink);color:var(--bg)}
+/* trang Hôm nay */
+.hello h2{font-size:clamp(26px,4vw,36px)}
+.ti{border-radius:18px}.ti .ic{background:var(--soft);color:var(--mute)}
+.ti.hot{border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}.ti.hot .ic{background:var(--pris);color:var(--pri)}
+.ti.done{border-style:solid}.ti.done .ic{background:var(--secs);color:var(--secd)}
+.slab{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--sec) 70%,transparent),transparent 60%),linear-gradient(140deg,#0057E0,var(--pri) 45%,#2F86FF);color:#fff;box-shadow:0 12px 30px color-mix(in srgb,var(--pri) 30%,transparent);position:relative;overflow:hidden}
+.slab::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgb(255 255 255/.08)}
+.slab .meta b{color:#fff}.slab .go{color:#fff}
+.duty .grp{color:var(--pri2)}
+.names span{background:var(--soft)}
+.qa button svg,.qa a svg{color:var(--pri);background:var(--pris);border-radius:12px;padding:8px;width:40px;height:40px}
+@media(hover:hover){.qa button:hover,.qa a:hover{border-color:var(--pri);transform:translateY(-1px)}}
+.qa button,.qa a{transition:transform .15s,border-color .15s}
+.kpi b{color:var(--pri2)}
+.pin{background:var(--secs);border:1px solid color-mix(in srgb,var(--sec) 35%,transparent)}.pin b{color:var(--secd)}
+/* trạng thái */
+.b-todo{background:var(--soft);color:var(--mute)}.b-sub{background:var(--pris);color:var(--pri2)}.b-ok{background:var(--secs);color:var(--secd)}
+.chip{background:var(--bg)}.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg{background:var(--soft)}.seg button[aria-pressed=true],.seg button[aria-checked=true]{background:var(--bg);color:var(--pri2)}
+.steps i.on{background:var(--pri);color:#fff}
+.fab{box-shadow:0 10px 24px color-mix(in srgb,var(--pri) 40%,transparent)}
+/* sĩ số */
+.arow .seg button[data-v=P][aria-checked=true],.arow .seg button[data-v=V][aria-checked=true]{background:#FFE7A8;color:#6B4A00}
+.arow .seg button[data-v=K][aria-checked=true]{background:#FF4D5E;color:#fff}
+.arow .seg button[data-v=T][aria-checked=true]{background:var(--pri);color:#fff}
+.arow .seg button:disabled{cursor:default;opacity:.75}
+.savebar{background:linear-gradient(120deg,#0B1A33,#12306A);color:#fff;border-radius:20px}
+.savebar .btn{background:#fff;color:var(--pri);border-color:#fff}
+.savebar .btn:disabled{background:transparent;color:#7FD9CE;border-color:transparent}
+.bar>span{background:var(--pri)}
+/* quỹ, thi đua, lịch */
+.money .first{background:linear-gradient(140deg,#0057E0,var(--pri) 55%,#2F86FF);color:#fff;border-color:transparent}
+.prog span{background:linear-gradient(90deg,var(--pri),var(--sec))}
+.brow .bar span{background:var(--pri)}.brow.top .bar span{background:linear-gradient(90deg,var(--pri),var(--sec))}
+.preset button{background:var(--bg)}@media(hover:hover){.preset button:hover{border-color:var(--pri)}}
+.callout{background:var(--pris);color:var(--pri2)}
+.day.today{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri),0 6px 20px rgb(16 40 90/.06)}.day.mine{background:var(--pris)}.day .t{color:var(--ink)}
+.occ span{background:var(--pri)}
+@media(hover:hover){.rcard:not(:disabled):hover,.task:hover{border-color:var(--pri)}}
+/* trao đổi */
+.msg{background:var(--soft)}.msg.mine{background:var(--pri);color:#fff}.msg.pinned{background:var(--secs);color:var(--ink);border:1px solid color-mix(in srgb,var(--sec) 40%,transparent)}
+.chatbox{height:calc(100dvh - 210px - var(--navh))}
+/* hộp thoại, thông báo */
+#sheet{background:var(--bg);box-shadow:0 30px 80px rgb(10 20 50/.35)}
+#toast{background:var(--ink);color:var(--bg)}#toast button{background:var(--pri);color:#fff}
+dialog::backdrop{background:rgb(8 18 40/.5);backdrop-filter:blur(2px)}
+/* đăng nhập */
+.auth{background:radial-gradient(60% 50% at 85% 10%,color-mix(in srgb,var(--sec) 65%,transparent),transparent 70%),radial-gradient(50% 50% at 10% 90%,rgb(255 255 255/.14),transparent 70%),linear-gradient(150deg,#0050D0,var(--pri) 50%,#2F86FF)}
+.abox{border-radius:26px;box-shadow:0 30px 80px rgb(0 20 70/.35)}
+/* bảng */
+.perm .y{color:var(--secd)}
+th{color:var(--mute)}
+/* ===== Thiết bị khác nhau ===== */
+@media(min-width:901px) and (max-width:1180px){.app{grid-template-columns:220px minmax(0,1fr)}aside{padding:18px 10px}.nv{padding:10px;gap:10px;font-size:14px}}
+@media(min-width:1600px){main{max-width:1320px}}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .bnav{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgb(16 40 90/.06)}
+ .bnav [aria-current]{color:var(--pri2)}.bnav [aria-current] svg{background:var(--pris);color:var(--pri)}
+ .topbar{padding:10px 16px}
+}
+@media(max-width:600px){main{padding-top:18px}.card{padding:16px}.head{margin-bottom:14px}.slab{min-height:240px}.money b{font-size:20px}}
+@media(max-width:380px){.qa{grid-template-columns:1fr 1fr}.seg button{padding:0 9px}.arow .seg button{padding:0 7px}.who{max-width:44px}.pill{padding:6px 9px}#syncTxt{display:none}}
+@media(orientation:landscape) and (max-height:500px){:root{--navh:calc(56px + env(safe-area-inset-bottom))}.bnav a,.bnav button{min-height:44px;flex-direction:row;gap:6px}.chatbox{height:calc(100dvh - 140px)}.slab{min-height:0}}
+@media(prefers-color-scheme:dark){.arow .seg button[data-v=P][aria-checked=true],.arow .seg button[data-v=V][aria-checked=true]{background:#5A4500;color:#FFE7A8}}
+@media print{aside,.bnav,.topbar,.fab,#toast{display:none!important}.app{display:block}}
+</style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -407,6 +504,7 @@ const DOW=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Th�
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const CFG=window.SCN_CONFIG||{};
+{const u=String(CFG.SUPABASE_URL||'').trim(),m=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);let o=u;if(m)o=`https://${m[1]}.supabase.co`;else{try{o=new URL(u).origin}catch{o=u.replace(/\/+$/,'')}}CFG.SUPABASE_URL=o;CFG.SUPABASE_ANON_KEY=String(CFG.SUPABASE_ANON_KEY||'').trim();CFG.USERNAME_DOMAIN=String(CFG.USERNAME_DOMAIN||'').trim().replace(/^@/,'').toLowerCase()}
 if(/DIEN_/i.test(CFG.USERNAME_DOMAIN||''))CFG.USERNAME_DOMAIN='';
 const COLS=['config','students','tasks','attendance','funds','messages','points','rooms','dorm','roomchecks','links','private'];
 const DEF={className:'Lớp của tôi',year:'',teacher:'',groups:4,jobs:['Quét và lau sàn lớp','Lau bảng, xếp bàn ghế','Đổ rác','Tưới cây, tắt điện, đóng cửa'],dutyStart:'',overrides:{},drive:'Quỹ học kỳ',driveAmt:100000,dutyMode:'group',perDay:1,desks:0};
