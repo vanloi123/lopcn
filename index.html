@@ -252,13 +252,20 @@ pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:1
 .rh{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .rfoot{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
 .arow .seg button[data-v=V][aria-checked=true]{background:var(--acc);color:var(--ai)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;background:var(--bg)}.cc.me{border-color:var(--pri)}
+.wk{display:flex;gap:4px}.wk i{flex:1;height:8px;border-radius:99px;background:var(--soft)}.wk i.s{background:var(--pri)}.wk i.a{background:var(--sec)}.wk i.r{background:#FF4D5E}
+.kxtabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.kxtabs button{flex:none}
+.turn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:var(--pris);color:var(--pri2);padding:4px 10px;border-radius:99px}
 .ck{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 </style>
 <section class="view" id="v-ky-tuc-xa">
  <div class="head"><div><h2>Ký túc xá</h2><p>Điểm danh buổi tối, xếp phòng và kiểm tra vệ sinh cho học sinh nội trú.</p></div></div>
  <div class="kpis" id="kxKpi" style="margin-bottom:16px"></div>
- <div class="seg" id="kxTab" role="group" aria-label="Mục ký túc xá"><button data-kt="night">Điểm danh tối</button><button data-kt="rooms">Phòng ở</button><button data-kt="checks">Vệ sinh phòng</button></div>
- <div id="kxNight" style="margin-top:14px"><div class="dpick" style="margin-bottom:12px"><button class="btn sm" id="kxPrev" aria-label="Ngày trước">‹</button><input id="kxDate" type="date" aria-label="Ngày điểm danh" style="width:170px"><button class="btn sm" id="kxNext" aria-label="Ngày sau">›</button></div><div id="kxNightList"></div></div>
+ <div class="seg kxtabs" id="kxTab" role="group" aria-label="Mục ký túc xá"><button data-kt="clean">Dọn phòng</button><button data-kt="night">Điểm danh tối</button><button data-kt="checks">Chấm điểm</button><button data-kt="rooms">Phòng ở</button></div>
+ <div class="dpick" id="kxDateRow" style="margin-top:14px"><button class="btn sm" id="kxPrev" aria-label="Ngày trước">‹</button><input id="kxDate" type="date" aria-label="Ngày" style="width:170px"><button class="btn sm" id="kxNext" aria-label="Ngày sau">›</button><span class="small mute" id="kxDateLbl"></span></div>
+ <div id="kxClean" style="margin-top:12px"></div>
+ <div id="kxNight" style="margin-top:12px" hidden><div id="kxNightList"></div></div>
  <div id="kxRooms" style="margin-top:14px" hidden></div>
  <div id="kxChecks" style="margin-top:14px" hidden></div>
  <button class="btn pri fab" id="fabKx" hidden>+ Thêm phòng</button>
@@ -506,7 +513,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const CFG=window.SCN_CONFIG||{};
 {const u=String(CFG.SUPABASE_URL||'').trim(),m=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);let o=u;if(m)o=`https://${m[1]}.supabase.co`;else{try{o=new URL(u).origin}catch{o=u.replace(/\/+$/,'')}}CFG.SUPABASE_URL=o;CFG.SUPABASE_ANON_KEY=String(CFG.SUPABASE_ANON_KEY||'').trim();CFG.USERNAME_DOMAIN=String(CFG.USERNAME_DOMAIN||'').trim().replace(/^@/,'').toLowerCase()}
 if(/DIEN_/i.test(CFG.USERNAME_DOMAIN||''))CFG.USERNAME_DOMAIN='';
-const COLS=['config','students','tasks','attendance','funds','messages','points','rooms','dorm','roomchecks','links','private'];
+const COLS=['config','students','tasks','attendance','funds','messages','points','rooms','dorm','roomchecks','roomclean','links','private'];
 const DEF={className:'Lớp của tôi',year:'',teacher:'',groups:4,jobs:['Quét và lau sàn lớp','Lau bảng, xếp bàn ghế','Đổ rác','Tưới cây, tắt điện, đóng cửa'],dutyStart:'',overrides:{},drive:'Quỹ học kỳ',driveAmt:100000,dutyMode:'group',perDay:1,desks:0};
 const IC={bed:'<path d="M3 19V6M3 14h18v5M21 19v-3.5a3 3 0 0 0-3-3h-7V14"/><circle cx="7" cy="11" r="2"/>',desk:'<path d="M3 9h18M5 9v10M19 9v10M8 9V6h8v3"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',check:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14.8c1.9.6 3 2.6 3 5.2"/>',wallet:'<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H3z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8 20h8"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',gear:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',ok:'<path d="M5 12l5 5 9-10"/>',broom:'<path d="M14 4l6 6M12 6l6 6-7 7H5v-6z"/><path d="M8 13l3 3"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -608,7 +615,9 @@ function badges(){const ts=arr('tasks'),g=myGroup(),me=meId(),today=ymd(new Date
  const mine=isMine;
  const b={};b['nhiem-vu']=isGV()?ts.filter(t=>t.status==='submitted').length:ts.filter(t=>(t.status==='todo'||t.status==='redo')&&mine(t)).length;
  const seen=ls.get('snc-seen',0);b['trao-doi']=arr('messages').filter(m=>m.at>seen&&m.by!==meName()).length;
- b['si-so']=(canLead()&&new Date().getDay()!==0&&!M('attendance')[today])?'!':0;return b}
+ b['si-so']=(canLead()&&new Date().getDay()!==0&&!M('attendance')[today])?'!':0;
+ {const rc=arr('roomclean');if(isGV())b['ky-tuc-xa']=rc.filter(c=>c.status==='submitted').length;else{const mr=meStu()?.room,c=mr&&M('rooms')[mr]&&confirmed()?M('roomclean')[today+'_'+mr]:null;b['ky-tuc-xa']=mr&&M('rooms')[mr]&&confirmed()&&(!c||c.status==='todo'||c.status==='redo')&&(cleanTurn(mr,today)?.id===me||leaderRooms().some(x=>x.id===mr)||c?.status==='redo')?'!':0}}
+ return b}
 function renderNav(){const b=badges(),cnt=k=>b[k]?`<span class="cnt">${b[k]}</span>`:'';
  $('side').innerHTML=NAV.map(([k,l,i])=>`<a class="nv" href="#${k}"${k===view?' aria-current="page"':''}>${ic(i)}${l}${cnt(k)}</a>`).join('');
  const main=NAV.slice(0,4),moreOn=!main.some(n=>n[0]===view),mb=NAV.slice(4).reduce((s,[k])=>s+(+b[k]||0),0);
@@ -747,9 +756,9 @@ $('photoIn').onchange=async e=>{const files=[...e.target.files];if(!files.length
  toast('Đang xử lý ảnh…');const keys=[];
  for(const f of files){const b=await shrink(f);const key=uid();await idb('put',key,b);blobURL['p:'+key]=URL.createObjectURL(b);keys.push(key)}
  const cur=M(col)[id]||t,photos=[...(cur.photos||[]),...keys.map(k=>'p:'+k)];
- outbox.push({k:uid(),op:'set',col,id,data:col==='tasks'?{...cur,photos,status:isGV()?cur.status:'submitted',review:isGV()?cur.review:'',at:Date.now(),by:meName()}:{...cur,photos,at:Date.now()}});
+ outbox.push({k:uid(),op:'set',col,id,data:col==='tasks'||col==='roomclean'?{...cur,photos,status:isGV()&&cur.status!=='todo'?cur.status:'submitted',review:isGV()?cur.review:'',at:Date.now(),by:meName()}:{...cur,photos,at:Date.now()}});
  keys.forEach(key=>outbox.push({k:uid(),op:'photo',key,col,docId:id}));commit();
- toast(navigator.onLine?(col==='tasks'?`Đã nộp ${keys.length} ảnh — chờ giáo viên duyệt`:`Đã thêm ${keys.length} ảnh`):'Đã lưu ảnh trên máy — sẽ tự gửi khi có mạng',null,3800)};
+ toast(navigator.onLine?(col==='tasks'||col==='roomclean'?`Đã gửi ${keys.length} ảnh — chờ giáo viên duyệt`:`Đã thêm ${keys.length} ảnh`):'Đã lưu ảnh trên máy — sẽ tự gửi khi có mạng',null,3800)};
 function newTask(){openSheet('Giao việc mới',el=>{const c=cfg();
  el.innerHTML=`<form id="fTask" class="grid" style="gap:14px"><div><label class="f" for="tTitle">Tên công việc</label><input id="tTitle" required placeholder="VD: Trang trí bảng tin tháng 12"></div>
  <div><label class="f">Giao cho</label><div class="chips" id="tToC"><button type="button" class="chip" data-to="" aria-pressed="true">Cả lớp</button>${Array.from({length:+c.groups||1},(_,k)=>`<button type="button" class="chip" data-to="g${k+1}" aria-pressed="false">Tổ ${k+1}</button>`).join('')}</div>
@@ -1061,7 +1070,7 @@ $('pkLoad').onclick=()=>{try{const t=$('pkText').value.trim();if(!t.startsWith('
   commit();$('pkText').value='';$('pkInfo').textContent=`Đã nhận ${n} thay đổi từ ${p.from||'máy khác'}.`}catch{$('pkInfo').textContent='Mã không hợp lệ.'}};
 
 /* ---------- dormitory ---------- */
-let kxTab='night',nSel={},nDirty={},nLoaded='';
+let kxTab='clean',nSel={},nDirty={},nLoaded='';
 const rooms=()=>arr('rooms').sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi',{numeric:true}));
 const roomName=id=>{const r=id&&M('rooms')[id];return r?'P.'+String(r.name).replace(/^(P\.?|Phòng)\s*/i,''):''};
 const leaderRooms=()=>meId()&&confirmed()?rooms().filter(r=>r.leader===meId()):[];
@@ -1082,8 +1091,11 @@ function renderKtx(){
  let pres=0;rs.forEach(r=>{const d=M('dorm')[ds+'_'+r.id];if(d)pres+=(d.total||0)-(d.absents||[]).length});
  $('kxKpi').innerHTML=`<div class="kpi"><b>${rs.length}</b><span>Phòng</span></div><div class="kpi"><b>${bs.length}</b><span>Học sinh nội trú</span></div><div class="kpi"><b>${done.length?pres+'/'+done.reduce((s,r)=>s+(M('dorm')[ds+'_'+r.id].total||0),0):'—'}</b><span>Có mặt tối ${ds===today?'nay':dmy(ds)}</span></div><div class="kpi"><b>${rs.length-done.length}</b><span>Phòng chưa điểm danh</span></div>`;
  $('kxTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kt===kxTab));
- $('kxNight').hidden=kxTab!=='night';$('kxRooms').hidden=kxTab!=='rooms';$('kxChecks').hidden=kxTab!=='checks';
- const fab=$('fabKx');fab.hidden=kxTab==='night'||(kxTab==='rooms'&&!isGV())||(kxTab==='checks'&&!canCheck());fab.textContent=kxTab==='rooms'?'+ Thêm phòng':'+ Kiểm tra phòng';
+ $('kxNight').hidden=kxTab!=='night';$('kxRooms').hidden=kxTab!=='rooms';$('kxChecks').hidden=kxTab!=='checks';$('kxClean').hidden=kxTab!=='clean';$('kxDateRow').hidden=!(kxTab==='night'||kxTab==='clean');
+ $('kxDateLbl').textContent=ds===today?'Hôm nay':DOW[pd(ds).getDay()];
+ const fab=$('fabKx');fab.hidden=kxTab==='night'||kxTab==='clean'||(kxTab==='rooms'&&!isGV())||(kxTab==='checks'&&!canCheck());fab.textContent=kxTab==='rooms'?'+ Thêm phòng':'+ Kiểm tra phòng';
+ /* daily cleaning */
+ renderClean(ds);
  /* night */
  loadNight();const mine=new Set([...leaderRooms().map(r=>r.id),meStu()?.room].filter(Boolean));
  const blocks=[...rs].sort((a,b)=>(mine.has(b.id)-mine.has(a.id))).map(r=>({id:r.id,name:'Phòng '+String(r.name).replace(/^(P\.?|Phòng)\s*/i,''),r}));
@@ -1106,8 +1118,8 @@ function renderKtx(){
   (isGV()?`<p class="small mute">Chạm vào phòng để sửa, xếp học sinh và chọn trưởng phòng.</p>`:'');
  /* checks */
  const mo=today.slice(0,7),cks=arr('roomchecks').sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.at-a.at);
- const avg=rs.map(r=>{const l=cks.filter(c=>c.room===r.id&&String(c.date).startsWith(mo));return{r,n:l.length,v:l.length?l.reduce((s,c)=>s+(RATE[c.rating]?.[1]||0),0)/l.length:0}}).filter(x=>x.n).sort((a,b)=>b.v-a.v);
- $('kxChecks').innerHTML=(avg.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:12px">Xếp hạng vệ sinh tháng ${mo.slice(5)}</h3><div class="board">${avg.map((x,i)=>`<div class="brow${i===0?' top':''}"><span class="n">${esc(roomName(x.r.id))}</span><div class="bar"><span style="width:${x.v/4*100}%"></span></div><span class="v" style="font-size:15px">${x.v.toFixed(1)}/4</span></div>`).join('')}</div><p class="small mute" style="margin:10px 0 0">Tốt = 4, Khá = 3, Trung bình = 2, Chưa đạt = 1 · trung bình các lần kiểm tra trong tháng</p></div>`:'')+
+ const cls=arr('roomclean').filter(c=>c.status==='approved'&&c.rating);const avg=rs.map(r=>{const l=[...cks,...cls].filter(c=>c.room===r.id&&String(c.date).startsWith(mo));return{r,n:l.length,v:l.length?l.reduce((s,c)=>s+(RATE[c.rating]?.[1]||0),0)/l.length:0}}).filter(x=>x.n).sort((a,b)=>b.v-a.v);
+ $('kxChecks').innerHTML=(avg.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:12px">Xếp hạng vệ sinh tháng ${mo.slice(5)}</h3><div class="board">${avg.map((x,i)=>`<div class="brow${i===0?' top':''}"><span class="n">${esc(roomName(x.r.id))}</span><div class="bar"><span style="width:${x.v/4*100}%"></span></div><span class="v" style="font-size:15px">${x.v.toFixed(1)}/4</span></div>`).join('')}</div><p class="small mute" style="margin:10px 0 0">Tốt = 4, Khá = 3, Trung bình = 2, Chưa đạt = 1 · trung bình các lần chấm điểm và ảnh dọn phòng đã duyệt trong tháng</p></div>`:'')+
   (cks.length?`<div class="grid" style="gap:10px">${cks.slice(0,40).map(c=>{const[rl,,rc]=RATE[c.rating]||['—',0,''],ph=c.photos||[];return`<div class="ck"><div class="rh"><div><h3>${esc(roomName(c.room)||'Phòng đã xóa')}</h3><span class="small mute">${DOW[pd(c.date).getDay()]} ${dmy(c.date)} · ${esc(String(c.by||'').split(' · ')[0])}</span></div><span class="badge ${rc}">${rl}</span></div>${(c.fails||[]).length?`<div class="small" style="color:var(--bad)">Chưa đạt: ${esc(c.fails.join(', '))}</div>`:'<div class="small" style="color:var(--ok)">Đạt tất cả tiêu chí</div>'}${c.note?`<div class="small">${esc(c.note)}</div>`:''}${ph.length?`<div class="thumbs">${ph.map(photoHTML).join('')}</div>`:''}<div class="acts">${canCheck()?`<button class="btn sm" data-ckph="${esc(c.id)}">${ic('cam',16)}Thêm ảnh</button>`:''}${isGV()?`<button class="btn sm ghost bad" data-ckdel="${esc(c.id)}">Xóa</button>`:''}</div></div>`}).join('')}</div>`:`<div class="empty">Chưa có lần kiểm tra nào.</div>`);
 }
 $('kxTab').onclick=e=>{const b=e.target.closest('[data-kt]');if(b){kxTab=b.dataset.kt;renderKtx()}};
@@ -1153,11 +1165,47 @@ function newCheck(){const rs=rooms();if(!rs.length){toast('Chưa có phòng nào
  $('ckRate').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;rating=b.dataset.k;$('ckRate').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))};
  const save=ph=>{const id=uid();put('roomchecks',id,{room,date:ymd(new Date()),rating,fails:CHECKS.filter(c=>!ok.has(c)),note:$('ckNote').value.trim(),photos:[]});closeSheet();kxTab='checks';renderKtx();if(ph)pickPhotos(id,'roomchecks');else toast('Đã lưu kiểm tra '+roomName(room),()=>restore('roomchecks',id,undefined))};
  $('ckSave').onclick=()=>save(false);$('ckSavePh').onclick=()=>save(true)})}
+
+/* ---------- daily room cleaning photos ---------- */
+const CRATE={tot:['Tốt','b-ok'],kha:['Khá','b-sub'],tb:['Trung bình','b-todo']};
+const CST={todo:['Chưa gửi ảnh','b-todo'],submitted:['Chờ duyệt','b-sub'],approved:['Đã duyệt','b-ok'],redo:['Cần dọn lại','b-redo']};
+const canClean=rid=>isGV()||(confirmed()&&!!meId()&&(meStu()?.room===rid||leaderRooms().some(r=>r.id===rid)));
+const dayNo=ds=>Math.round(pd(ds).getTime()/864e5);
+function cleanTurn(rid,ds){const ms=members(rid).sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi'));return ms.length?ms[((dayNo(ds)%ms.length)+ms.length)%ms.length]:null}
+function pickClean(rid,ds){const id=ds+'_'+rid;if(!M('roomclean')[id])put('roomclean',id,{date:ds,room:rid,photos:[],status:'todo',note:''},{silent:true});commit();pickPhotos(id,'roomclean')}
+function weekStrip(rid,ds){const d0=pd(ds);let s='';for(let i=6;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);const c=M('roomclean')[ymd(d)+'_'+rid],st=c?.status;s+=`<i class="${st==='approved'?'a':st==='submitted'?'s':st==='redo'?'r':''}" title="${DOW[d.getDay()]} ${dmy(ymd(d))}: ${(CST[st]||CST.todo)[0]}"></i>`}return`<div><div class="small mute" style="margin-bottom:4px">7 ngày gần nhất</div><div class="wk" aria-label="7 ngày gần nhất">${s}</div></div>`}
+function cleanCard(r,ds,showDate){const id=ds+'_'+r.id,c=M('roomclean')[id]||{},st=c.status||'todo',[sl,sc]=st==='approved'&&c.rating?[CST.approved[0]+' · '+CRATE[c.rating]?.[0],CST.approved[1]]:(CST[st]||CST.todo),ph=c.photos||[],turn=cleanTurn(r.id,ds),mine=meStu()?.room===r.id||leaderRooms().some(x=>x.id===r.id),can=!isGV()&&canClean(r.id)&&st!=='approved';
+ return`<div class="cc${mine?' me':''}"><div class="rh"><div><h3>${esc(roomName(r.id))}${showDate?` <span class="small mute">· ${DOW[pd(ds).getDay()]} ${dmy(ds)}</span>`:''}</h3>${turn?`<span class="turn">${ic('broom',14)}Lượt trực: ${esc(last(turn.name))}${turn.id===meId()?' (bạn)':''}</span>`:'<span class="small mute">Phòng chưa có ai</span>'}</div><span class="badge ${sc}">${esc(sl)}</span></div>
+ ${ph.length?`<div class="thumbs">${ph.map(photoHTML).join('')}</div>`:`<div class="empty" style="padding:14px">${can?'Dọn xong, chụp ảnh giường, sàn và nhà vệ sinh để gửi.':'Chưa có ảnh.'}</div>`}
+ ${c.note?`<div class="small"><b>Ghi chú:</b> ${esc(c.note)}</div>`:''}${st==='redo'&&c.review?`<div class="small" style="color:var(--bad)"><b>Giáo viên:</b> ${esc(c.review)}</div>`:''}
+ ${showDate?'':weekStrip(r.id,ds)}
+ <div class="acts">${can?`<button class="btn sm pri" data-cpic="${esc(r.id)}|${ds}">${ic('cam',16)}${ph.length?'Thêm ảnh':'Chụp ảnh dọn phòng'}</button>${ph.length||c.date?`<button class="btn sm" data-cnote="${esc(id)}">Ghi chú</button>`:''}`:''}
+ ${isGV()&&st==='submitted'?`<button class="btn sm pri" data-cok="${esc(id)}|tot">${ic('ok',16)}Tốt</button><button class="btn sm" data-cok="${esc(id)}|kha">Khá</button><button class="btn sm" data-cok="${esc(id)}|tb">Trung bình</button><button class="btn sm bad" data-credo="${esc(id)}">Dọn lại</button>`:''}
+ ${isGV()&&st==='approved'?`<button class="btn sm ghost" data-cundo="${esc(id)}">Bỏ duyệt</button>`:''}</div>
+ ${c.at&&ph.length?`<div class="small mute">Gửi bởi ${esc(String(c.by||'').split(' · ')[0])} · ${new Date(c.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</div>`:''}</div>`}
+function renderClean(ds){const rs=rooms();
+ if(!rs.length){$('kxClean').innerHTML=`<div class="empty">Chưa có phòng nào. ${isGV()?'Vào “Phòng ở” để thêm phòng và xếp học sinh.':'Giáo viên sẽ thêm phòng.'}</div>`;return}
+ const mineIds=new Set([meStu()?.room,...leaderRooms().map(r=>r.id)].filter(Boolean));
+ const list=isGV()?rs:[...rs].sort((a,b)=>mineIds.has(b.id)-mineIds.has(a.id));
+ const day=rs.map(r=>M('roomclean')[ds+'_'+r.id]),sent=day.filter(c=>c&&(c.photos||[]).length).length,ok=day.filter(c=>c?.status==='approved').length;
+ const pend=isGV()?arr('roomclean').filter(c=>c.status==='submitted'&&c.date!==ds&&M('rooms')[c.room]).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
+ $('kxClean').innerHTML=`<p class="small" style="margin:0 0 12px"><b>${sent}/${rs.length}</b> phòng đã gửi ảnh · <b>${ok}</b> đã duyệt${isGV()?' · chạm ảnh để xem lớn':''}</p>`+
+  (pend.length?`<h3 style="margin:4px 0 10px">Ngày khác đang chờ duyệt (${pend.length})</h3><div class="cgrid" style="margin-bottom:18px">${pend.slice(0,12).map(c=>cleanCard(M('rooms')[c.room]&&{id:c.room,...M('rooms')[c.room]},c.date,true)).join('')}</div><h3 style="margin:0 0 10px">${dmy(ds)}</h3>`:'')+
+  `<div class="cgrid">${list.map(r=>cleanCard(r,ds,false)).join('')}</div>`}
+$('kxClean').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cpic){const[rid,ds]=b.dataset.cpic.split('|');pickClean(rid,ds)}
+ if(b.dataset.cok){const[id,k]=b.dataset.cok.split('|'),c=M('roomclean')[id];const prev=put('roomclean',id,{...c,status:'approved',rating:k,review:''});toast(`Đã duyệt ${roomName(c.room)}: ${CRATE[k][0]}`,()=>restore('roomclean',id,prev))}
+ if(b.dataset.cundo){const id=b.dataset.cundo,c=M('roomclean')[id];put('roomclean',id,{...c,status:'submitted',rating:''});toast('Đã bỏ duyệt')}
+ if(b.dataset.credo){const id=b.dataset.credo,c=M('roomclean')[id];openSheet('Yêu cầu dọn lại',el=>{el.innerHTML=`<p style="margin:0">${esc(roomName(c.room))} · ${dmy(c.date)}</p><div><label class="f" for="crTxt">Lý do (học sinh sẽ thấy)</label><textarea id="crTxt">Phòng chưa gọn, dọn lại và chụp ảnh gửi lại.</textarea></div><div class="chips">${['Giường chưa gọn','Sàn còn rác','Nhà vệ sinh chưa sạch','Ảnh chưa rõ','Thiếu ảnh'].map(x=>`<button class="chip" data-r="${x}">${x}</button>`).join('')}</div><button class="btn pri wide" id="crGo">Gửi yêu cầu</button>`;
+  el.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>$('crTxt').value=x.dataset.r+'.');
+  $('crGo').onclick=()=>{const prev=put('roomclean',id,{...M('roomclean')[id],status:'redo',rating:'',review:$('crTxt').value.trim()});closeSheet();toast('Đã yêu cầu dọn lại',()=>restore('roomclean',id,prev))}})}
+ if(b.dataset.cnote){const id=b.dataset.cnote,c=M('roomclean')[id]||{};openSheet('Ghi chú dọn phòng',el=>{el.innerHTML=`<div><label class="f" for="cnTxt">Ghi chú gửi giáo viên</label><textarea id="cnTxt" placeholder="VD: Quạt trần kêu to, bóng đèn nhà vệ sinh hỏng">${esc(c.note||'')}</textarea></div><button class="btn pri wide" id="cnGo">Lưu ghi chú</button>`;
+  $('cnGo').onclick=()=>{put('roomclean',id,{...M('roomclean')[id],note:$('cnTxt').value.trim()});closeSheet();toast('Đã lưu ghi chú')}})}});
 function ktxReport(a,e){const rs=rooms();if(!rs.length)return'';const inW=d=>d>=a&&d<=e,cnt={};
  arr('dorm').filter(d=>inW(d.date)).forEach(d=>(d.absents||[]).forEach(x=>{const k=x.name+'|'+x.type;cnt[k]=(cnt[k]||0)+1}));
  const by=t=>Object.entries(cnt).filter(([k])=>k.endsWith('|'+t)).map(([k,v])=>`${k.split('|')[0]}${v>1?` (${v})`:''}`).join(', ')||'không';
- const ck=rs.map(r=>{const l=arr('roomchecks').filter(c=>c.room===r.id&&inW(c.date));if(!l.length)return'';const v=l.reduce((s,c)=>s+(RATE[c.rating]?.[1]||0),0)/l.length;return`${roomName(r.id)} ${v>=3.5?'Tốt':v>=2.5?'Khá':v>=1.5?'Trung bình':'Chưa đạt'}`}).filter(Boolean);
- return`\n\n5. Ký túc xá (${boarders().length} học sinh nội trú)\n- Vắng không phép buổi tối: ${by('K')}\n- Về nhà: ${by('V')}\n- Vệ sinh phòng: ${ck.join(' · ')||'chưa kiểm tra'}`}
+ const ck=rs.map(r=>{const l=[...arr('roomchecks'),...arr('roomclean').filter(c=>c.status==='approved'&&c.rating)].filter(c=>c.room===r.id&&inW(c.date));if(!l.length)return'';const v=l.reduce((s,c)=>s+(RATE[c.rating]?.[1]||0),0)/l.length;return`${roomName(r.id)} ${v>=3.5?'Tốt':v>=2.5?'Khá':v>=1.5?'Trung bình':'Chưa đạt'}`}).filter(Boolean);
+ return`\n\n5. Ký túc xá (${boarders().length} học sinh nội trú)\n- Vắng không phép buổi tối: ${by('K')}\n- Về nhà: ${by('V')}\n- Vệ sinh phòng: ${ck.join(' · ')||'chưa kiểm tra'}\n- Ảnh dọn phòng: ${rs.map(r=>{let n=0;for(const c of arr('roomclean'))if(c.room===r.id&&inW(c.date)&&(c.photos||[]).length)n++;return roomName(r.id)+' '+n+'/7 ngày'}).join(' · ')}`}
 
 /* ---------- today ---------- */
 function todoItems(){
@@ -1168,6 +1216,7 @@ function todoItems(){
   const pend=pendingLinks().length;if(pend)items.push({hot:1,ic:'users',t:`${pend} tài khoản học sinh chờ xác nhận`,s:'Xác nhận để các em dùng được quyền cán sự',btn:'Xác nhận',fn:()=>{hsF='pending';location.hash='hoc-sinh'}});
   if(sub)items.push({hot:1,ic:'check',t:`${sub} minh chứng chờ bạn duyệt`,s:'Xem ảnh và duyệt trong vài giây',btn:'Duyệt ngay',fn:()=>{tf='submitted';location.hash='nhiem-vu'}});
   if(wd&&!M('attendance')[today])items.push({ic:'users',t:'Chưa có báo cáo sĩ số hôm nay',s:'Lớp trưởng chưa gửi — bạn có thể tự báo cáo',btn:'Báo cáo',fn:()=>location.hash='si-so'});
+  const cp=arr('roomclean').filter(c=>c.status==='submitted').length;if(cp)items.push({hot:1,ic:'bed',t:`${cp} báo cáo dọn phòng KTX chờ duyệt`,s:'Xem ảnh và chấm Tốt / Khá / Dọn lại',btn:'Xem ảnh',fn:()=>{kxTab='clean';$('kxDate').value=today;location.hash='ky-tuc-xa';renderKtx()}});
   const rs=arr('rooms'),nr=rs.filter(r=>!M('dorm')[today+'_'+r.id]).length;if(rs.length&&new Date().getHours()>=18&&nr)items.push({ic:'bed',t:`${nr} phòng KTX chưa điểm danh tối nay`,s:'Nhắc trưởng phòng hoặc tự điểm danh',btn:'Xem',fn:()=>openNight(today)});
   const late=ts.filter(t=>t.due&&t.due<today&&t.status!=='approved').length;if(late)items.push({ic:'check',t:`${late} nhiệm vụ quá hạn`,s:'Nhắc cán sự hoàn thành',btn:'Xem',fn:()=>{tf='open';location.hash='nhiem-vu'}});
  }else{
@@ -1176,6 +1225,11 @@ function todoItems(){
    if(st==='approved')items.push({done:1,ic:'ok',t:'Trực nhật hôm nay đã được duyệt',s:'Cảm ơn '+myUnit()+'!'});
    else if(st==='submitted')items.push({done:1,ic:'ok',t:'Đã nộp ảnh trực nhật',s:'Đang chờ giáo viên duyệt'});
    else items.push({hot:1,ic:'broom',t:`${myUnit()} của bạn trực nhật hôm nay`,s:st==='redo'?'Giáo viên yêu cầu chụp lại: '+(t.review||''):'Làm xong hãy chụp ảnh lớp để nộp minh chứng',btn:'Chụp ảnh',fn:()=>{const tid=ensureDutyTask(today);commit();pickPhotos(tid)}})}
+  {const myRoom=meStu()?.room,r=myRoom&&M('rooms')[myRoom];if(r&&confirmed()){const c=M('roomclean')[today+'_'+myRoom],st=c?.status,turn=cleanTurn(myRoom,today),lead=leaderRooms().some(x=>x.id===myRoom);
+   if(st==='approved')items.push({done:1,ic:'ok',t:`Ảnh dọn phòng ${roomName(myRoom)} đã được duyệt`,s:c.rating?'Đánh giá: '+CRATE[c.rating][0]:'Cảm ơn cả phòng!'});
+   else if(st==='submitted')items.push({done:1,ic:'ok',t:`Đã gửi ảnh dọn phòng ${roomName(myRoom)}`,s:'Đang chờ giáo viên duyệt'});
+   else if(turn?.id===meId()||lead||st==='redo')items.push({hot:1,ic:'bed',t:st==='redo'?`Phòng ${roomName(myRoom)} cần dọn lại`:turn?.id===meId()?`Hôm nay bạn trực ${roomName(myRoom)}`:`${roomName(myRoom)} chưa gửi ảnh dọn phòng`,s:st==='redo'?'Giáo viên: '+(c.review||''):turn&&turn.id!==meId()?'Lượt trực hôm nay: '+turn.name:'Dọn xong, chụp ảnh phòng để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today)});
+   else items.push({ic:'bed',t:`${roomName(myRoom)} chưa gửi ảnh dọn phòng hôm nay`,s:turn?'Lượt trực: '+turn.name+' — bạn cũng có thể chụp gửi':'Dọn xong, chụp ảnh để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today)})}}
   leaderRooms().forEach(r=>{if(!M('dorm')[today+'_'+r.id])items.push({hot:1,ic:'bed',t:`Điểm danh tối phòng ${r.name}`,s:'Chọn bạn về nhà hoặc vắng — mặc định cả phòng có mặt',btn:'Điểm danh',fn:()=>openNight(today)});else items.push({done:1,ic:'ok',t:`Đã điểm danh tối phòng ${r.name}`,s:'Cảm ơn trưởng phòng!'})});
   if(canLead()&&wd&&!M('attendance')[today])items.push({hot:1,ic:'users',t:'Báo cáo sĩ số hôm nay',s:'Chỉ cần chọn bạn vắng hoặc đi trễ',btn:'Báo cáo',fn:()=>location.hash='si-so'});
   if(/thủ quỹ/.test(role())){const c=cfg(),paid=new Set(arr('funds').filter(x=>x.drive===c.drive&&x.sid).map(x=>x.sid)),un=students().filter(s=>!paid.has(s.id)).length;if(un)items.push({ic:'wallet',t:`${un} bạn chưa nộp ${c.drive}`,s:'Chạm vào tên khi bạn ấy nộp tiền',btn:'Thu quỹ',fn:()=>{fView='drive';location.hash='quy-lop'}})}
