@@ -5,12 +5,12 @@
 // =====================================================================
 window.SCN_CONFIG = {
   // Project URL, dạng https://abcdxyz.supabase.co
-  SUPABASE_URL: "DIEN_PROJECT_URL_VAO_DAY",
+  SUPABASE_URL: "https://yssbjsloahnqmmvlaplx.supabase.co/rest/v1/",
 
   // Khóa công khai: "anon public" hoặc "Publishable key" (sb_publishable_...).
   // Khóa này được phép để công khai trên web. TUYỆT ĐỐI KHÔNG dùng khóa
   // "service_role" hay "secret".
-  SUPABASE_ANON_KEY: "DIEN_ANON_KEY_VAO_DAY",
+  SUPABASE_ANON_KEY: "sb_publishable_FlreCO4SBmZJ0DEVDUPyrg_Q93M9vsD",
 
   // Tên hiện trên màn hình đăng nhập.
   CLASS_NAME: "Sổ chủ nhiệm",
