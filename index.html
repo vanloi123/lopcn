@@ -2957,7 +2957,7 @@ function showAuth(msg){document.body.classList.add('locked');$('auth').hidden=fa
 function drawAuth(){const up=authMode==='up';$('authTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===authMode));
  $('auGo').textContent=up?'Tạo tài khoản':'Đăng nhập';$('auPass').autocomplete=up?'new-password':'current-password';
  $('auUserL').textContent=CFG.USERNAME_DOMAIN?(up?'Tên đăng nhập (hoặc email của bạn)':'Tên đăng nhập hoặc email'):'Email';
- $('auHint').textContent=up?(CFG.USERNAME_DOMAIN?'Tên đăng nhập viết liền, không dấu, 3–30 ký tự (chữ, số, dấu chấm), VD: an.nguyen. ':'')+'Mật khẩu ít nhất 6 ký tự. Tạo xong, bạn chọn tên của mình trong lớp và chờ giáo viên xác nhận.':''}
+ $('auHint').textContent=up?(CFG.USERNAME_DOMAIN?'Tên đăng nhập viết liền, không dấu, 3–30 ký tự (chữ, số, dấu chấm), VD: an.nguyen. ':'')+'Mật khẩu ít nhất 6 ký tự. Tạo xong, bạn vào gmail bấm link xác nhận, quay lại trang đăng nhập và chọn tên của mình trong lớp và chờ giáo viên xác nhận.':''}
 $('auX').onclick=()=>{$('auth').hidden=true};
 $('authTab').onclick=e=>{const b=e.target.closest('[data-t]');if(b){authMode=b.dataset.t;$('auErr').textContent='';drawAuth()}};
 $('fAuth').onsubmit=async e=>{e.preventDefault();const raw=$('auUser').value.trim(),pw=$('auPass').value;$('auErr').textContent='';
