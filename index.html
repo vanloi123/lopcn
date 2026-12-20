@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sổ chủ nhiệm</title>
+<title>Lớp chủ nhiệm</title>
 <meta name="theme-color" content="#F3052C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1164,6 +1164,28 @@ body.stu:not(.lead) #hAtt,body.stu:not(.lead) #hPod,body.stu #hMe{display:none!i
 body.stu .hprog{display:none}
 body.stu .qa2 button{font-size:14.5px}
 </style>
+<style id="lp2css">
+details.sced{background:var(--soft);border-radius:16px;margin:0 0 10px;padding:0 14px}
+details.sced>summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.sced>summary::-webkit-details-marker{display:none}
+details.sced>summary::after{content:"›";font-size:20px;color:var(--mute);transition:transform .2s}
+details.sced[open]>summary::after{transform:rotate(90deg)}
+details.sced>.grid{padding:0 0 16px}
+details.sced input,details.sced textarea{background:var(--bg)}
+details.sced .ibopt{background:var(--bg)}
+.galed .gn{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:99px;background:rgb(0 0 0/.55);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.galed .gm{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px}
+.galed .gm button{position:static;width:26px;height:26px;border-radius:8px}
+.sclay{display:grid;gap:6px}
+.sclr{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:6px 8px}
+.sclr label{flex:1;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer}.sclr input{width:auto}
+.sclr.off label{opacity:.5;text-decoration:line-through}
+.sclr .btn{min-height:32px;width:34px;padding:0;justify-content:center}
+.lpgv .av{overflow:hidden}.lpgv .av img{width:100%;height:100%;object-fit:cover}
+.tpv{flex:0 0 64px!important;width:64px!important;height:64px!important;max-width:64px;border-radius:18px;object-fit:cover}
+.lpsh small{color:var(--pri)}
+.lpfeat.few{grid-template-columns:repeat(auto-fit,minmax(240px,320px));justify-content:center}
+</style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -1246,10 +1268,10 @@ async function flush(){
     else if(o.op==='photo'){
      if(!assets)break;
      const blob=await idb('get',o.key),pc0=o.col||'tasks',holder=M(pc0)[o.docId||o.taskId];
-     if(blob&&!photosOf(holder).includes('p:'+o.key)){idb('del',o.key);outbox.shift();saveLocal();continue}
+     if(blob&&!(o.col==='showcase'?scRefs(holder):photosOf(holder)).includes('p:'+o.key)){idb('del',o.key);outbox.shift();saveLocal();continue}
      if(blob){const a=await tmo(assets.upload(blob),90000);
       const pc=o.col||'tasks',pid=o.docId||o.taskId,t=M(pc)[pid];
-      if(t){const photos=(t.photos||[]).map(p=>p==='p:'+o.key?a.id:p);outbox.push({k:uid(),op:'set',col:pc,id:pid,data:{...t,photos}})}
+      if(t){const photos=(t.photos||[]).map(p=>p==='p:'+o.key?a.id:p),ex=t.tphoto==='p:'+o.key?{tphoto:a.id}:{};outbox.push({k:uid(),op:'set',col:pc,id:pid,data:{...t,photos,...ex}})}
       idb('del',o.key)}
     }
     outbox.shift();netBad=false;saveLocal();
@@ -1262,7 +1284,7 @@ async function flush(){
  }finally{flushing=false;status()}
 }
 async function processRm(){if(!sb||!navigator.onLine)return;const rm=ls.get('snc-rm',[]);if(!rm.length)return;
- const now=Date.now(),ref=new Set(),keep=[],due=[];PHOTO_COLS.forEach(c=>Object.values(M(c)).forEach(d=>photosOf(d).forEach(p=>ref.add(String(p)))));
+ const now=Date.now(),ref=new Set(),keep=[],due=[];PHOTO_COLS.forEach(c=>Object.values(M(c)).forEach(d=>scRefs(d).forEach(p=>ref.add(String(p)))));
  for(const it of rm){if(ref.has(it.p))continue;(now-it.at<20000?keep:due).push(it)}
  for(const x of due.filter(x=>x.p.startsWith('p:'))){const k=x.p.slice(2);outbox=outbox.filter(o=>!(o.op==='photo'&&o.key===k));idb('del',k)}
  const remote=due.filter(x=>!x.p.startsWith('p:'));
@@ -2343,40 +2365,54 @@ function scData(){const d=M('showcase').main||{};return{public:false,slogan:'',i
 function scStats(){const st=students(),to=ymd(new Date()),fr=ymd(new Date(Date.now()-30*864e5));let p=0,t=0;
  arr('attendance').forEach(r=>{const d=attDate(r.id);if(d>=fr&&d<=to&&+r.total){t+=+r.total;p+=+r.total-(r.absents||[]).length}});
  return{n:st.length,groups:+cfg().groups||0,att:t?Math.round(p/t*100):null,done:arr('tasks').filter(x=>x.status==='approved').length+arr('roomclean').filter(x=>x.status==='approved').length,mom:arr('moments').length}}
-function landing(sc,o){const c=o.cls||'Lớp học',hl=linesOf(sc.highlights,3),aw=linesOf(sc.awards,2),qs=linesOf(sc.quotes,2),ph=photosOf(sc).map(imgSrc).filter(Boolean),stt=sc.stats||{};
- const H=hl.length?hl.map((x,i)=>[x[0]&&[...x[0]].length<=3?x[0]:'✨',x[0]&&[...x[0]].length<=3?x[1]||'':x[0],x[0]&&[...x[0]].length<=3?x[2]||'':x[1]||'',SC_HL[i%4][3]]):SC_HL;
+const SEC_DEF={stats:{name:'Dải số liệu',ic:'📊'},gallery:{name:'Băng ảnh chạy ngang',ic:'🖼️'},
+ dac:{name:'Lớp mình có gì đặc biệt',ic:'🌟',id:'lp-dac-biet',nav:'Về lớp',t:'Lớp mình có gì đặc biệt',h:'Một tập thể, nhiều màu sắc',p:'Những điều làm nên {lop} — được chính các bạn trong lớp vun đắp mỗi ngày.'},
+ van:{name:'Lớp vận hành thế nào',ic:'⚙️',id:'lp-van-hanh',nav:'Hoạt động',t:'Lớp vận hành thế nào',h:'Mọi việc của lớp, gọn trong một sổ',p:'Giáo viên và cán sự quản lý lớp trên cùng một ứng dụng — minh bạch, nhanh và dùng được cả khi không có mạng.'},
+ thanh:{name:'Thành tích',ic:'🏆',id:'lp-thanh-tich',nav:'Thành tích',t:'Thành tích',h:'Những cột mốc đáng tự hào',p:''},
+ gv:{name:'Lời giáo viên chủ nhiệm',ic:'💬',id:'lp-gv'},
+ loi:{name:'Lời nhắn',ic:'💌',id:'lp-loi-nhan',nav:'Lời nhắn',t:'Lời nhắn yêu thương',h:'Điều mọi người nói về lớp',p:''},
+ an:{name:'An toàn',ic:'🔒',id:'lp-an-toan',h:'An toàn là trên hết',p:'Trang này chỉ hiện những gì giáo viên chủ nhiệm chọn công khai. Sĩ số, quỹ, tin nhắn, ảnh minh chứng và khoảnh khắc của học sinh chỉ thành viên đã được giáo viên xác nhận mới xem được.'},
+ end:{name:'Lời kêu gọi cuối trang',ic:'📣',id:'lp-lien-he',nav:'Liên hệ',h:'Cùng nhau lớn lên mỗi ngày',p:'',btn:'Đăng nhập vào lớp'}};
+const SEC_ORDER=['stats','gallery','dac','van','thanh','gv','loi','an','end'];
+const ST_DEF=[['n','học sinh'],['groups','tổ thi đua'],['att','chuyên cần 30 ngày'],['done','nhiệm vụ hoàn thành'],['mom','khoảnh khắc đã chia sẻ']];
+const scOrder=sc=>{const o=(Array.isArray(sc.order)?sc.order:[]).filter(k=>SEC_DEF[k]);return[...o,...SEC_ORDER.filter(k=>!o.includes(k))]};
+const scHidden=sc=>new Set(Array.isArray(sc.hide)?sc.hide:[]);
+const scTx=(sc,k,f,c)=>{const v=sc.sec&&sc.sec[k]&&sc.sec[k][f];return String(v!=null&&v!==''?v:SEC_DEF[k][f]||'').replace(/\{lop\}/g,c)};
+const isEmo=x=>x&&[...x].length<=3&&!/[a-zA-ZÀ-ỹ0-9]/.test(x);
+const scRefs=d=>[...photosOf(d),...(d&&typeof d.tphoto==='string'&&d.tphoto?[d.tphoto]:[])];
+function scSections(sc,c){const hl=linesOf(sc.highlights,3),aw=linesOf(sc.awards,2),qs=linesOf(sc.quotes,2),hid=scHidden(sc);
+ return scOrder(sc).filter(k=>!hid.has(k)&&!(k==='thanh'&&!aw.length)&&!(k==='loi'&&!qs.length)&&!(k==='gallery'&&photosOf(sc).length<3)&&!(k==='stats'&&ST_DEF.every(([x])=>(sc.statsHide||[]).includes(x))))}
+function landing(sc,o){const c=o.cls||'Lớp học',hl=linesOf(sc.highlights,3),aw=linesOf(sc.awards,2),qs=linesOf(sc.quotes,2),ph=photosOf(sc).map(imgSrc).filter(Boolean),stt=sc.stats||{},secs=scSections(sc,c);
+ const H=hl.length?hl.map((x,i)=>isEmo(x[0])?[x[0],x[1]||'',x[2]||'',SC_HL[i%4][3]]:['✨',x[0],x[1]||'',SC_HL[i%4][3]]):SC_HL;
+ const F=linesOf(sc.feats,3).length?linesOf(sc.feats,3).map((x,i)=>isEmo(x[0])?[null,x[1]||'',x[2]||'',SC_FEAT[i%6][3],x[0]]:[null,x[0],x[1]||'',SC_FEAT[i%6][3],'✨']):SC_FEAT;
  const w=String(sc.slogan||'Nơi mỗi bạn đều được toả sáng').trim().split(/\s+/),k=w.length>3?2:1,title=esc(w.slice(0,-k).join(' '))+' <em>'+esc(w.slice(-k).join(' '))+'</em>';
- const stats=[[stt.n||'—','học sinh'],[stt.groups||'—','tổ thi đua'],[stt.att!=null?stt.att+'%':'—','chuyên cần 30 ngày'],[stt.done||0,'nhiệm vụ hoàn thành'],[stt.mom||0,'khoảnh khắc đã chia sẻ']];
- const pol=ph.slice(0,3),mq=ph.length>=3?[...ph,...ph]:[];
+ const sh=(k2,cls='')=>{const t=scTx(sc,k2,'t',c),h=scTx(sc,k2,'h',c),p=scTx(sc,k2,'p',c);return`<div class="lpsh rv ${cls}">${t?`<small>${esc(t)}</small>`:''}${h?`<h2>${esc(h)}</h2>`:''}${p?`<p>${esc(p)}</p>`:''}</div>`};
+ const vals={n:stt.n||'—',groups:stt.groups||'—',att:stt.att!=null?stt.att+'%':'—',done:stt.done||0,mom:stt.mom||0},stH=sc.statsHide||[];
+ const pol=ph.slice(0,3),tp=sc.tphoto?imgSrc(sc.tphoto):'';
+ const R={
+  stats:()=>`<div class="lpwrap"><div class="lpstats rv">${ST_DEF.filter(([x])=>!stH.includes(x)).map(([x,l])=>`<div><b>${esc(String(vals[x]))}</b><span>${esc((sc.statsLbl&&sc.statsLbl[x])||l)}</span></div>`).join('')}</div>${sc.statsNote===false?'':`<p class="lpnote">Số liệu tự cập nhật từ sổ chủ nhiệm${stt.upd?' · '+new Date(stt.upd).toLocaleDateString('vi-VN'):''}</p>`}</div>`,
+  gallery:()=>`<div class="lpmq" aria-label="Ảnh hoạt động"><div>${[...ph,...ph].map(u=>`<button type="button" data-zoom="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div></div>`,
+  dac:()=>`<div class="lpwrap"><section class="lpsec" id="lp-dac-biet">${sh('dac')}${H.map(([e,t,d,col],i)=>`<div class="lprow rv" style="--c:${col}"><div class="lpart">${ph[i+3]||ph[i]?`<img src="${esc(ph[i+3]||ph[i])}" alt="" loading="lazy">`:`<span class="em">${e}</span>`}</div><div class="lptx"><span class="k">${e}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join('')}</section></div>`,
+  van:()=>`<div class="lpwrap"><section class="lpsec" id="lp-van-hanh">${sh('van')}<div class="lpfeat${F.length<3?' few':''}">${F.map(([i,t,d,col,e])=>`<div class="rv" style="--c:${col}"><i>${i?ic(i,22):`<span style="font-size:24px">${e}</span>`}</i><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section></div>`,
+  thanh:()=>`<div class="lpwrap"><section class="lpsec" id="lp-thanh-tich">${sh('thanh')}<div class="lpaw">${aw.map(([y,t])=>t?`<div class="rv"><span class="y"><span>🏆<b>${esc(y)}</b></span></span><p>${esc(t)}</p></div>`:`<div class="rv"><span class="y"><b>🏆</b></span><p>${esc(y)}</p></div>`).join('')}</div></section></div>`,
+  gv:()=>`<div class="lpwrap"><section class="lpsec" id="lp-gv"><div class="lpgv rv"><span class="av">${tp?`<img src="${esc(tp)}" alt="">`:esc(initials(o.teacher||'GV'))}</span><div><blockquote>${esc(sc.teacherMsg||'Mỗi học sinh là một bông hoa riêng. Cô mong lớp mình luôn chăm ngoan, biết yêu thương nhau và cùng nhau trưởng thành mỗi ngày.')}</blockquote><cite>${esc(sc.tName||((o.teacher?'GVCN '+o.teacher:'Giáo viên chủ nhiệm')+' · '+c))}</cite></div></div></section></div>`,
+  loi:()=>`<div class="lpwrap"><section class="lpsec" id="lp-loi-nhan">${sh('loi')}<div class="lpwall">${qs.map(([t,who],i)=>`<div class="lpnote2 rv" style="--n:${NOTE_COL[i%5]};--rt:${[-1.5,1,-.5,1.5,-1][i%5]}deg"><p>${esc(t)}</p>${who?`<b>— ${esc(who)}</b>`:''}</div>`).join('')}</div></section></div>`,
+  an:()=>`<div class="lpwrap"><section class="lpsec" id="lp-an-toan"><div class="lpsafe rv"><i>${ic('shield',34)}</i><div><h3>${esc(scTx(sc,'an','h',c))}</h3><p>${esc(scTx(sc,'an','p',c))}</p></div></div></section></div>`,
+  end:()=>`<div class="lpwrap"><section class="lpend rv" id="lp-lien-he"><h2>${esc(scTx(sc,'end','h',c))}</h2><p>${esc(scTx(sc,'end','p',c)||sc.contact||'Phụ huynh cần trao đổi, vui lòng liên hệ giáo viên chủ nhiệm.')}</p>${o.inApp?`<a class="btn" href="#trao-doi">Nhắn cả lớp</a>`:`<button class="btn" data-lp="login">${esc(scTx(sc,'end','btn',c))}</button>`}</section></div>`};
+ const hasEnd=secs.includes('end');
  return`<div class="lp${o.inApp?' in':''}"><div class="lpwrap">
  <section class="lphero" id="lp-ve"><div class="rv">
-  <span class="lpeb"><i>${esc(o.year||'Năm học mới')}</i>${esc(sc.school||'Lớp chủ nhiệm')}</span>
+  <span class="lpeb"><i>${esc(o.year||'Năm học mới')}</i>${esc(sc.eyebrow||sc.school||'Lớp chủ nhiệm')}</span>
   <h1>${title}</h1>
   <p class="lead">${esc(sc.intro||`${c} là một tập thể trẻ trung, kỷ luật và giàu yêu thương. Mỗi ngày, lớp cùng nhau học tập, rèn luyện và lưu giữ những khoảnh khắc đáng nhớ.`)}</p>
-  <div class="lpcta">${o.inApp?`<a class="btn pri" href="#hom-nay">Vào trang Hôm nay</a>`:`<button class="btn pri" data-lp="login">Vào lớp học</button>`}<button class="btn" data-lp="go" data-to="lp-dac-biet">Khám phá lớp mình</button></div>
-  ${o.inApp?'':`<div class="lprole"><small>Bạn là</small><div><button data-lp="login" style="--c:#DDEBFF"><span>🎒</span>Học sinh</button><button data-lp="login" style="--c:#D8F7EE"><span>👩‍🏫</span>Giáo viên</button><button data-lp="go" data-to="lp-lien-he" style="--c:#FFF1B8"><span>👨‍👩‍👧</span>Phụ huynh</button></div></div>`}
+  <div class="lpcta">${o.inApp?`<a class="btn pri" href="#hom-nay">Vào trang Hôm nay</a>`:`<button class="btn pri" data-lp="login">${esc(sc.cta1||'Vào lớp học')}</button>`}${secs.find(x=>SEC_DEF[x].id)?`<button class="btn" data-lp="go" data-to="${SEC_DEF[secs.find(x=>SEC_DEF[x].id)].id}">${esc(sc.cta2||'Khám phá lớp mình')}</button>`:''}</div>
+  ${o.inApp||sc.roles===false?'':`<div class="lprole"><small>Bạn là</small><div><button data-lp="login" style="--c:#DDEBFF"><span>🎒</span>Học sinh</button><button data-lp="login" style="--c:#D8F7EE"><span>👩‍🏫</span>Giáo viên</button><button data-lp="go" data-to="${hasEnd?'lp-lien-he':'lp-foot'}" style="--c:#FFF1B8"><span>👨‍👩‍👧</span>Phụ huynh</button></div></div>`}
  </div>
  <div class="lpvis rv"><div class="lpblob"></div>${pol.length?pol.map(u=>`<div class="lppol"><img src="${esc(u)}" alt="Ảnh hoạt động của lớp" loading="lazy"></div>`).join(''):`<div class="lpbig"><div><b>${esc(c.replace(/^Lớp\s+/i,''))}</b><small>${esc(c.toUpperCase())}</small></div></div>`}
   <span class="lpst a">⭐</span><span class="lpst b">📚</span><span class="lpst c">🏆</span><span class="lpst d">🎉</span></div>
- </section>
- <div class="lpstats rv">${stats.map(([v,l])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join('')}</div>
- <p class="lpnote">Số liệu tự cập nhật từ sổ chủ nhiệm${stt.upd?' · '+new Date(stt.upd).toLocaleDateString('vi-VN'):''}</p>
- </div>
- ${mq.length?`<div class="lpmq" aria-label="Ảnh hoạt động"><div>${mq.map(u=>`<button type="button" data-zoom="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div></div>`:''}
- <div class="lpwrap">
- <section class="lpsec" id="lp-dac-biet"><div class="lpsh rv"><small>Lớp mình có gì đặc biệt</small><h2>Một tập thể, nhiều màu sắc</h2><p>Những điều làm nên ${esc(c)} — được chính các bạn trong lớp vun đắp mỗi ngày.</p></div>
-  ${H.map(([e,t,d,col],i)=>`<div class="lprow rv" style="--c:${col}"><div class="lpart">${ph[i+3]||ph[i]?`<img src="${esc(ph[i+3]||ph[i])}" alt="" loading="lazy">`:`<span class="em">${e}</span>`}</div><div class="lptx"><span class="k">${e}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join('')}
- </section>
- <section class="lpsec" id="lp-van-hanh"><div class="lpsh rv"><small>Lớp vận hành thế nào</small><h2>Mọi việc của lớp, gọn trong một sổ</h2><p>Giáo viên và cán sự quản lý lớp trên cùng một ứng dụng — minh bạch, nhanh và dùng được cả khi không có mạng.</p></div>
-  <div class="lpfeat">${SC_FEAT.map(([i,t,d,col])=>`<div class="rv" style="--c:${col}"><i>${ic(i,22)}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>
- </section>
- ${aw.length?`<section class="lpsec" id="lp-thanh-tich"><div class="lpsh rv"><small>Thành tích</small><h2>Những cột mốc đáng tự hào</h2></div><div class="lpaw">${aw.map(([y,t])=>t?`<div class="rv"><span class="y"><span>🏆<b>${esc(y)}</b></span></span><p>${esc(t)}</p></div>`:`<div class="rv"><span class="y"><b>🏆</b></span><p>${esc(y)}</p></div>`).join('')}</div></section>`:''}
- <section class="lpsec"><div class="lpgv rv"><span class="av">${esc(initials(o.teacher||'GV'))}</span><div><blockquote>${esc(sc.teacherMsg||'Mỗi học sinh là một bông hoa riêng. Cô mong lớp mình luôn chăm ngoan, biết yêu thương nhau và cùng nhau trưởng thành mỗi ngày.')}</blockquote><cite>${esc(o.teacher?'GVCN '+o.teacher:'Giáo viên chủ nhiệm')} · ${esc(c)}</cite></div></div></section>
- ${qs.length?`<section class="lpsec" id="lp-loi-nhan"><div class="lpsh rv"><small>Lời nhắn yêu thương</small><h2>Điều mọi người nói về lớp</h2></div><div class="lpwall">${qs.map(([t,who],i)=>`<div class="lpnote2 rv" style="--n:${NOTE_COL[i%5]};--rt:${[-1.5,1,-.5,1.5,-1][i%5]}deg"><p>${esc(t)}</p>${who?`<b>— ${esc(who)}</b>`:''}</div>`).join('')}</div></section>`:''}
- <section class="lpsec"><div class="lpsafe rv"><i>${IC.shield?ic('shield',34):'🔒'}</i><div><h3>An toàn là trên hết</h3><p>Trang này chỉ hiện những gì giáo viên chủ nhiệm chọn công khai. Sĩ số, quỹ, tin nhắn, ảnh minh chứng và khoảnh khắc của học sinh chỉ thành viên đã được giáo viên xác nhận mới xem được.</p></div></div></section>
- <section class="lpend rv" id="lp-lien-he"><h2>Cùng nhau lớn lên mỗi ngày</h2><p>${sc.contact?esc(sc.contact):'Phụ huynh cần trao đổi, vui lòng liên hệ giáo viên chủ nhiệm.'}</p>${o.inApp?`<a class="btn" href="#trao-doi">Nhắn cả lớp</a>`:`<button class="btn" data-lp="login">Đăng nhập vào lớp</button>`}</section>
- <footer class="lpfoot"><div><b>${esc(c)}</b>${esc(sc.school||'')}${o.year?' · Năm học '+esc(o.year):''}</div><div>${o.teacher?'GVCN: '+esc(o.teacher)+'<br>':''}${esc(sc.contact||'')}</div><div>Làm bằng Sổ chủ nhiệm · ${new Date().getFullYear()}</div></footer>
- </div></div>`}
+ </section></div>
+ ${secs.map(k2=>R[k2]()).join('')}
+ <div class="lpwrap"><footer class="lpfoot" id="lp-foot"><div><b>${esc(c)}</b>${esc(sc.school||'')}${o.year?' · Năm học '+esc(o.year):''}</div><div>${o.teacher?'GVCN: '+esc(o.teacher)+'<br>':''}${esc(sc.contact||'')}</div><div>${esc(sc.footer||'Làm bằng Sổ chủ nhiệm · '+new Date().getFullYear())}</div></footer></div></div>`}
 let rvObs=null;
 function revealIn(root){const els=root.querySelectorAll('.rv:not(.on)');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('on'));return}
  rvObs=rvObs||new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');rvObs.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>rvObs.observe(e))}
@@ -2387,7 +2423,7 @@ function lpClick(e){const b=e.target.closest('[data-lp]');if(!b)return;const a=b
  else if(a==='copy'){const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Đã sao chép đường dẫn trang lớp')).catch(()=>toast(u,null,6000))}}
 function showLanding(sc){document.body.classList.add('locked','lpmode');$('auth').hidden=true;const L=$('landing');L.hidden=false;
  const c=sc.cls||CFG.CLASS_NAME||'Lớp học';document.title=c+' · Giới thiệu lớp';
- L.innerHTML=`<header class="lpnav"><div class="brand"><div class="mark" aria-hidden="true">S</div><div><b>${esc(c)}</b><span>${esc(sc.school||'Sổ chủ nhiệm')}</span></div></div><nav><a href="#" data-lp="go" data-to="lp-dac-biet">Về lớp</a><a href="#" data-lp="go" data-to="lp-van-hanh">Hoạt động</a>${linesOf(sc.awards,2).length?'<a href="#" data-lp="go" data-to="lp-thanh-tich">Thành tích</a>':''}${linesOf(sc.quotes,2).length?'<a href="#" data-lp="go" data-to="lp-loi-nhan">Lời nhắn</a>':''}<a href="#" data-lp="go" data-to="lp-lien-he">Liên hệ</a></nav><button class="btn pri sm" data-lp="login">Đăng nhập</button></header>`+landing(sc,{cls:c,year:sc.year,teacher:sc.teacher});
+ L.innerHTML=`<header class="lpnav"><div class="brand"><div class="mark" aria-hidden="true">S</div><div><b>${esc(c)}</b><span>${esc(sc.school||'Sổ chủ nhiệm')}</span></div></div><nav>${scSections(sc,c).filter(k=>SEC_DEF[k].nav).map(k=>`<a href="#" data-lp="go" data-to="${SEC_DEF[k].id}">${SEC_DEF[k].nav}</a>`).join('')}</nav><button class="btn pri sm" data-lp="login">Đăng nhập</button></header>`+landing(sc,{cls:c,year:sc.year,teacher:sc.teacher});
  L.onclick=e=>{if(e.target.closest('a[data-lp]'))e.preventDefault();lpClick(e)};revealIn(L)}
 let scPush=0;
 function renderShowcase(){const sc=scData(),el=$('lpIn');if(!el)return;const c=cfg();
@@ -2396,28 +2432,64 @@ function renderShowcase(){const sc=scData(),el=$('lpIn');if(!el)return;const c=c
  el.innerHTML=(isGV()?`<div class="lpadmin"><span><span class="lpdot${sc.public?' on':''}"></span><b>${sc.public?'Đang công khai':'Chưa công khai'}</b> <span class="small mute">${sc.public?'— ai mở đường dẫn web cũng thấy trang này trước khi đăng nhập':'— chỉ thành viên lớp thấy'}</span></span><span class="sp"></span><button class="btn sm" data-lp="copy">Sao chép đường dẫn</button><button class="btn sm pri" data-lp="edit">Sửa trang</button></div>`:'')
   +landing({...sc,stats:isGV()?{...scStats(),upd:Date.now()}:sc.stats||scStats()},{inApp:true,cls:c.className,year:c.year,teacher:c.teacher});
  revealIn(el)}
-function editShowcase(){const sc=scData();
- openSheet('Sửa trang giới thiệu lớp',el=>{const cur=scData();el.innerHTML=`
- <label class="row" style="gap:10px;align-items:center;justify-content:flex-start"><input type="checkbox" id="scPub" style="width:auto"${sc.public?' checked':''}><span><b>Công khai trang giới thiệu</b><br><span class="small mute">Người chưa đăng nhập mở web sẽ thấy trang này trước.</span></span></label>
- <div><label class="f" for="scSchool">Trường</label><input id="scSchool" value="${esc(sc.school)}" placeholder="VD: Trường THPT Nguyễn Du"></div>
- <div><label class="f" for="scSlogan">Khẩu hiệu (tiêu đề lớn)</label><input id="scSlogan" value="${esc(sc.slogan)}" maxlength="70" placeholder="Nơi mỗi bạn đều được toả sáng"></div>
- <div><label class="f" for="scIntro">Giới thiệu ngắn</label><textarea id="scIntro" maxlength="400">${esc(sc.intro)}</textarea></div>
- <div><label class="f" for="scHl">Điểm đặc biệt — mỗi dòng: biểu tượng | tiêu đề | mô tả</label><textarea id="scHl" rows="4" placeholder="🌟 | Kỷ luật mà vẫn vui | Mỗi bạn đều có việc của mình…">${esc(sc.highlights)}</textarea></div>
- <div><label class="f" for="scAw">Thành tích — mỗi dòng: năm | thành tích</label><textarea id="scAw" rows="3" placeholder="2025 | Tập thể lớp tiên tiến xuất sắc">${esc(sc.awards)}</textarea></div>
- <div><label class="f" for="scQ">Lời nhắn — mỗi dòng: lời nhắn | người viết</label><textarea id="scQ" rows="3" placeholder="Lớp mình như gia đình thứ hai | Một bạn tổ 2">${esc(sc.quotes)}</textarea></div>
- <div><label class="f" for="scMsg">Lời của giáo viên chủ nhiệm</label><textarea id="scMsg" maxlength="400">${esc(sc.teacherMsg)}</textarea></div>
- <div><label class="f" for="scCt">Liên hệ cho phụ huynh</label><input id="scCt" value="${esc(sc.contact)}" placeholder="VD: Cô Hà · Zalo 09xx xxx xxx"></div>
- <div><span class="f">Ảnh hoạt động (${photosOf(cur).length}/24) — 3 ảnh đầu hiện ở đầu trang</span><div class="galed">${photosOf(cur).map((p,i)=>`<div><img src="${esc(imgSrc(p))}" alt=""><button type="button" data-gx="${i}" aria-label="Bỏ ảnh">×</button></div>`).join('')}${photosOf(cur).length<24?`<label>+ Thêm ảnh<input type="file" id="scIn" accept="image/*" multiple hidden></label>`:''}</div>
- <p class="small mute" style="margin:6px 0 0">Chỉ đăng ảnh tập thể đã được học sinh và phụ huynh đồng ý. Không đưa số điện thoại, địa chỉ của học sinh lên trang công khai.</p></div>
- <div class="acts"><button class="btn pri" id="scSave">Lưu trang</button><button class="btn" id="scView">Xem trang</button></div>`;
- const keep=()=>({public:$('scPub').checked,school:$('scSchool').value.trim(),slogan:$('scSlogan').value.trim(),intro:$('scIntro').value.trim(),highlights:$('scHl').value.trim(),awards:$('scAw').value.trim(),quotes:$('scQ').value.trim(),teacherMsg:$('scMsg').value.trim(),contact:$('scCt').value.trim()});
- const save=()=>{const c=cfg();put('showcase','main',{...scData(),...keep(),cls:c.className||'',teacher:c.teacher||'',year:c.year||'',stats:{...scStats(),upd:Date.now()}},{silent:true});commit()};
- el.querySelector('.galed').onclick=e=>{const b=e.target.closest('[data-gx]');if(!b)return;Object.assign(sc,keep());const d=scData(),ph=[...photosOf(d)];ph.splice(+b.dataset.gx,1);put('showcase','main',{...d,photos:ph},{silent:true});commit();sheetFn&&sheetFn(el)};
- const inp=$('scIn');if(inp)inp.onchange=async e=>{Object.assign(sc,keep());const d=scData(),fs=[...e.target.files].slice(0,24-photosOf(d).length),keys=[];
-  for(const f of fs){const b=await shrink(f),key=uid();await idb('put',key,b);blobURL['p:'+key]=URL.createObjectURL(b);keys.push(key)}
-  put('showcase','main',{...scData(),photos:[...photosOf(scData()),...keys.map(k=>'p:'+k)]},{silent:true});keys.forEach(k=>outbox.push({k:uid(),op:'photo',key:k,col:'showcase',docId:'main'}));commit();sheetFn&&sheetFn(el)};
- $('scSave').onclick=()=>{save();closeSheet();toast(keep().public?'Đã lưu — trang giới thiệu đang công khai':'Đã lưu trang giới thiệu')};
- $('scView').onclick=()=>{save();closeSheet();location.hash='gioi-thieu'}})}
+function editShowcase(){const sc=scData(),w=JSON.parse(JSON.stringify({public:!!sc.public,school:sc.school,eyebrow:sc.eyebrow||'',slogan:sc.slogan,intro:sc.intro,cta1:sc.cta1||'',cta2:sc.cta2||'',roles:sc.roles!==false,
+ statsHide:sc.statsHide||[],statsLbl:sc.statsLbl||{},statsNote:sc.statsNote!==false,highlights:sc.highlights,feats:sc.feats||'',awards:sc.awards,quotes:sc.quotes,teacherMsg:sc.teacherMsg,tName:sc.tName||'',contact:sc.contact,footer:sc.footer||'',
+ sec:sc.sec||{},order:scOrder(sc),hide:[...scHidden(sc)]})),c=cfg().className||'Lớp';
+ const getK=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],w);
+ const setK=(p,v)=>{const ks=p.split('.');let o=w;ks.slice(0,-1).forEach(k=>{if(o[k]==null||typeof o[k]!=='object')o[k]={};o=o[k]});o[ks.at(-1)]=v};
+ const inp=(p,lbl,ph,o={})=>`<div><label class="f" for="sc_${p}">${lbl}</label>${o.area?`<textarea id="sc_${p}" data-k="${p}" rows="${o.rows||3}" maxlength="${o.max||600}" placeholder="${esc(ph||'')}">${esc(getK(p)||'')}</textarea>`:`<input id="sc_${p}" data-k="${p}" maxlength="${o.max||120}" value="${esc(getK(p)||'')}" placeholder="${esc(ph||'')}">`}${o.hint?`<p class="small mute" style="margin:4px 0 0">${o.hint}</p>`:''}</div>`;
+ const chk=(p,lbl,sub)=>`<label class="ibopt"><input type="checkbox" data-k="${p}"${getK(p)?' checked':''}><span><b>${lbl}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
+ const secTx=(k,fs)=>fs.map(([f,l])=>inp(`sec.${k}.${f}`,l,(SEC_DEF[k][f]||'').replace(/\{lop\}/g,c),{area:f==='p',rows:2,max:f==='p'?400:120})).join('');
+ const det=(id,title,body)=>`<details class="sced" data-p="${id}"><summary>${title}</summary><div class="grid" style="gap:12px">${body}</div></details>`;
+ let open=new Set(['chung']);
+ openSheet('Sửa trang giới thiệu lớp',el=>{const cur=scData(),P=photosOf(cur),tp=cur.tphoto;
+  el.innerHTML=`<p class="small mute" style="margin:0 0 12px">Bỏ trống ô nào thì trang dùng nội dung mẫu (chữ mờ trong ô). Ảnh thay đổi được lưu ngay; chữ được lưu khi bấm <b>Lưu trang</b>.</p>
+  ${det('chung','⚙️ Chung & đầu trang',`${chk('public','Công khai trang giới thiệu','Người chưa đăng nhập mở web sẽ thấy trang này trước.')}
+   ${inp('school','Trường','VD: Trường THPT Nguyễn Du')}${inp('eyebrow','Nhãn nhỏ cạnh năm học','Mặc định: tên trường')}
+   ${inp('slogan','Khẩu hiệu (tiêu đề lớn — 1, 2 chữ cuối tự tô màu)','Nơi mỗi bạn đều được toả sáng',{max:70})}
+   ${inp('intro','Giới thiệu ngắn',`${c} là một tập thể trẻ trung…`,{area:1,max:400})}
+   <div class="row">${inp('cta1','Chữ trên nút chính','Vào lớp học',{max:30})}${inp('cta2','Chữ trên nút phụ','Khám phá lớp mình',{max:30})}</div>
+   ${chk('roles','Hiện ô chọn “Bạn là: Học sinh / Giáo viên / Phụ huynh”')}`)}
+  ${det('anh',`🖼️ Ảnh hoạt động (${P.length}/24)`,`<p class="small mute" style="margin:0">3 ảnh đầu hiện ở đầu trang; từ 3 ảnh trở lên có băng ảnh chạy ngang; ảnh thứ 4 trở đi minh hoạ các khối “Điểm đặc biệt”. Dùng ← → để đổi thứ tự.</p>
+   <div class="galed">${P.map((p,i)=>`<div><img src="${esc(imgSrc(p))}" alt=""><span class="gn">${i+1}</span><button type="button" data-gx="${i}" aria-label="Bỏ ảnh">×</button><span class="gm">${i?`<button type="button" data-gl="${i}" aria-label="Lên trước">←</button>`:''}${i<P.length-1?`<button type="button" data-gr="${i}" aria-label="Ra sau">→</button>`:''}</span></div>`).join('')}${P.length<24?`<label>+ Thêm ảnh<input type="file" id="scIn" accept="image/*" multiple hidden></label>`:''}</div>
+   <p class="small mute" style="margin:0">Chỉ đăng ảnh tập thể đã được học sinh và phụ huynh đồng ý. Không đưa số điện thoại, địa chỉ của học sinh lên trang công khai.</p>`)}
+  ${det('stats','📊 Dải số liệu',`<p class="small mute" style="margin:0">Số liệu tự tính từ sổ lớp. Chọn số liệu muốn hiện và đổi chữ mô tả nếu muốn.</p>
+   ${ST_DEF.map(([x,l])=>`<div class="row" style="align-items:center"><label class="ibopt" style="flex:0 0 auto"><input type="checkbox" data-st="${x}"${w.statsHide.includes(x)?'':' checked'}><span><b>Hiện</b></span></label><input data-k="statsLbl.${x}" value="${esc(w.statsLbl[x]||'')}" placeholder="${esc(l)}" maxlength="40" aria-label="Chữ mô tả ${esc(l)}"></div>`).join('')}
+   ${chk('statsNote','Hiện dòng “Số liệu tự cập nhật từ sổ chủ nhiệm”')}`)}
+  ${det('dac','🌟 Lớp mình có gì đặc biệt',`${secTx('dac',[['t','Nhãn nhỏ'],['h','Tiêu đề mục'],['p','Mô tả mục']])}
+   ${inp('highlights','Các khối — mỗi dòng: biểu tượng | tiêu đề | mô tả','🌟 | Kỷ luật mà vẫn vui | Mỗi bạn đều có việc của mình…',{area:1,rows:5,max:2000,hint:'Bỏ trống thì hiện 4 khối mẫu.'})}`)}
+  ${det('van','⚙️ Lớp vận hành thế nào',`${secTx('van',[['t','Nhãn nhỏ'],['h','Tiêu đề mục'],['p','Mô tả mục']])}
+   ${inp('feats','Các thẻ — mỗi dòng: biểu tượng | tiêu đề | mô tả','📋 | Sĩ số mỗi buổi | Cán sự báo sĩ số sáng – chiều…',{area:1,rows:6,max:2000,hint:'Bỏ trống thì hiện 6 thẻ mẫu giới thiệu tính năng của web.'})}`)}
+  ${det('thanh','🏆 Thành tích',`${secTx('thanh',[['t','Nhãn nhỏ'],['h','Tiêu đề mục'],['p','Mô tả mục']])}
+   ${inp('awards','Mỗi dòng: năm | thành tích','2025 | Tập thể lớp tiên tiến xuất sắc',{area:1,rows:4,max:2000,hint:'Bỏ trống thì mục này tự ẩn.'})}`)}
+  ${det('gv','💬 Lời giáo viên chủ nhiệm',`${inp('teacherMsg','Lời nhắn','Mỗi học sinh là một bông hoa riêng…',{area:1,max:500})}
+   ${inp('tName','Dòng ký tên','Mặc định: GVCN '+(cfg().teacher||'…')+' · '+c)}
+   <div><span class="f">Ảnh giáo viên (không bắt buộc)</span><div class="row" style="align-items:center;justify-content:flex-start;gap:12px">${tp?`<img class="tpv" src="${esc(imgSrc(tp))}" alt="Ảnh giáo viên">`:'<span class="small mute">Chưa có ảnh — hiện chữ viết tắt tên.</span>'}<label class="btn sm">${tp?'Đổi ảnh':'Chọn ảnh'}<input type="file" id="scTp" accept="image/*" hidden></label>${tp?'<button type="button" class="btn sm ghost" id="scTpX">Bỏ ảnh</button>':''}</div></div>`)}
+  ${det('loi','💌 Lời nhắn',`${secTx('loi',[['t','Nhãn nhỏ'],['h','Tiêu đề mục'],['p','Mô tả mục']])}
+   ${inp('quotes','Mỗi dòng: lời nhắn | người viết','Lớp mình như gia đình thứ hai | Một bạn tổ 2',{area:1,rows:4,max:3000,hint:'Bỏ trống thì mục này tự ẩn.'})}`)}
+  ${det('an','🔒 Mục an toàn',secTx('an',[['h','Tiêu đề'],['p','Nội dung']]))}
+  ${det('end','📣 Cuối trang & liên hệ',`${secTx('end',[['h','Tiêu đề lớn'],['p','Dòng mô tả (bỏ trống thì hiện thông tin liên hệ)'],['btn','Chữ trên nút']])}
+   ${inp('contact','Liên hệ cho phụ huynh','VD: Cô Hà · Zalo 09xx xxx xxx')}${inp('footer','Dòng chữ chân trang','Làm bằng Sổ chủ nhiệm · '+new Date().getFullYear())}`)}
+  ${det('layout','🧩 Bố cục: ẩn/hiện & thứ tự các mục',`<p class="small mute" style="margin:0">Phần đầu trang và chân trang luôn hiện. Bỏ chọn để ẩn một mục, dùng ↑ ↓ để đổi thứ tự.</p><div class="sclay" id="scLay"></div>`)}
+  <div class="acts" style="margin-top:14px"><button class="btn pri" id="scSave">Lưu trang</button><button class="btn" id="scView">Lưu & xem trang</button><button class="btn ghost" id="scReset">Khôi phục nội dung mẫu</button></div>`;
+  el.querySelectorAll('details.sced').forEach(d=>{d.open=open.has(d.dataset.p);d.ontoggle=()=>d.open?open.add(d.dataset.p):open.delete(d.dataset.p)});
+  const lay=()=>{$('scLay').innerHTML=w.order.map((k,i)=>`<div class="sclr${w.hide.includes(k)?' off':''}"><label><input type="checkbox" data-lh="${k}"${w.hide.includes(k)?'':' checked'}> ${SEC_DEF[k].ic} ${SEC_DEF[k].name}</label><button type="button" class="btn sm" data-lu="${i}"${i?'':' disabled'} aria-label="Lên">↑</button><button type="button" class="btn sm" data-ld="${i}"${i<w.order.length-1?'':' disabled'} aria-label="Xuống">↓</button></div>`).join('')};lay();
+  $('scLay').onclick=e=>{const u=e.target.closest('[data-lu]'),d=e.target.closest('[data-ld]');if(u||d){const i=+(u?u.dataset.lu:d.dataset.ld),j=u?i-1:i+1;[w.order[i],w.order[j]]=[w.order[j],w.order[i]];lay()}};
+  $('scLay').onchange=e=>{const x=e.target.closest('[data-lh]');if(!x)return;const k=x.dataset.lh;w.hide=w.hide.filter(y=>y!==k);if(!x.checked)w.hide.push(k);lay()};
+  el.oninput=el.onchange=e=>{const t=e.target;if(t.dataset.k)setK(t.dataset.k,t.type==='checkbox'?t.checked:t.value);if(t.dataset.st){w.statsHide=w.statsHide.filter(y=>y!==t.dataset.st);if(!t.checked)w.statsHide.push(t.dataset.st)}};
+  const savePh=(ph,extra={})=>{put('showcase','main',{...scData(),photos:ph,...extra},{silent:true});commit();sheetFn&&sheetFn(el)};
+  el.querySelector('.galed').onclick=e=>{const ph=[...photosOf(scData())],x=e.target.closest('[data-gx]'),l=e.target.closest('[data-gl]'),r=e.target.closest('[data-gr]');
+   if(x){ph.splice(+x.dataset.gx,1);savePh(ph)}else if(l||r){const i=+(l?l.dataset.gl:r.dataset.gr),j=l?i-1:i+1;[ph[i],ph[j]]=[ph[j],ph[i]];savePh(ph)}};
+  const add=async(files,max)=>{const keys=[];for(const f of[...files].slice(0,max)){const b=await shrink(f),key=uid();await idb('put',key,b);blobURL['p:'+key]=URL.createObjectURL(b);keys.push(key)}return keys};
+  const sIn=$('scIn');if(sIn)sIn.onchange=async e=>{const keys=await add(e.target.files,24-photosOf(scData()).length);if(!keys.length)return;
+   put('showcase','main',{...scData(),photos:[...photosOf(scData()),...keys.map(k=>'p:'+k)]},{silent:true});keys.forEach(k=>outbox.push({k:uid(),op:'photo',key:k,col:'showcase',docId:'main'}));commit();sheetFn&&sheetFn(el)};
+  $('scTp').onchange=async e=>{const[key]=await add(e.target.files,1);if(!key)return;const d=scData();trackPhotos('showcase',{photos:d.tphoto?[d.tphoto]:[]},{photos:[]});put('showcase','main',{...d,tphoto:'p:'+key},{silent:true});outbox.push({k:uid(),op:'photo',key,col:'showcase',docId:'main'});commit();sheetFn&&sheetFn(el)};
+  if($('scTpX'))$('scTpX').onclick=()=>{const d=scData();trackPhotos('showcase',{photos:[d.tphoto]},{photos:[]});put('showcase','main',{...d,tphoto:''},{silent:true});commit();sheetFn&&sheetFn(el)};
+  const save=()=>{const c2=cfg();put('showcase','main',{...scData(),...w,cls:c2.className||'',teacher:c2.teacher||'',year:c2.year||'',stats:{...scStats(),upd:Date.now()}},{silent:true});commit()};
+  $('scSave').onclick=()=>{save();closeSheet();toast(w.public?'Đã lưu — trang giới thiệu đang công khai':'Đã lưu trang giới thiệu')};
+  $('scView').onclick=()=>{save();closeSheet();location.hash='gioi-thieu'};
+  $('scReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa: xoá chữ đã nhập (giữ ảnh)';return}
+   Object.assign(w,{eyebrow:'',slogan:'',intro:'',cta1:'',cta2:'',roles:true,statsHide:[],statsLbl:{},statsNote:true,highlights:'',feats:'',awards:'',quotes:'',teacherMsg:'',tName:'',footer:'',sec:{},order:[...SEC_ORDER],hide:[]});sheetFn&&sheetFn(el);toast('Đã đưa về nội dung mẫu — bấm Lưu trang để áp dụng')}})}
 
 /* ---------- khoảnh khắc ---------- */
 const PROMPTS=['Bữa sáng hôm nay của bạn 🍜','Góc học tập của bạn ✏️','Bầu trời hôm nay ☁️','Bạn thân của bạn 🤝','Điều làm bạn vui hôm nay 😊','Món ngon ở căng tin 🍱','Đôi giày hôm nay 👟','Cuốn sách bạn đang đọc 📖','Giờ ra chơi ⚽','Một góc trường thật đẹp 🌳','Bàn học của bạn 🪴','Khoảnh khắc buồn cười nhất 😂'];
