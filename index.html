@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lớp chủ nhiệm</title>
+<title>Sổ chủ nhiệm</title>
 <meta name="theme-color" content="#F3052C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -316,10 +316,11 @@ pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:1
 <section class="view" id="v-ky-tuc-xa">
  <div class="head"><div><h2>Ký túc xá</h2><p>Điểm danh buổi tối, xếp phòng và kiểm tra vệ sinh cho học sinh nội trú.</p></div></div>
  <div class="kpis" id="kxKpi" style="margin-bottom:16px"></div>
- <div class="seg kxtabs" id="kxTab" role="group" aria-label="Mục ký túc xá"><button data-kt="clean">Dọn phòng</button><button data-kt="night">Điểm danh tối</button><button data-kt="checks">Chấm điểm</button><button data-kt="rooms">Phòng ở</button></div>
+ <div class="seg kxtabs" id="kxTab" role="group" aria-label="Mục ký túc xá"><button data-kt="clean">Dọn phòng</button><button data-kt="night">Điểm danh tối</button><button data-kt="checks">Chấm điểm</button><button data-kt="week">Về cuối tuần</button><button data-kt="rooms">Phòng ở</button></div>
  <div class="dpick" id="kxDateRow" style="margin-top:14px"><button class="btn sm" id="kxPrev" aria-label="Ngày trước">‹</button><input id="kxDate" type="date" aria-label="Ngày" style="width:170px"><button class="btn sm" id="kxNext" aria-label="Ngày sau">›</button><span class="small mute" id="kxDateLbl"></span></div>
  <div id="kxClean" style="margin-top:12px"></div>
  <div id="kxNight" style="margin-top:12px" hidden><div id="kxNightList"></div></div>
+ <div id="kxWeek" style="margin-top:14px" hidden></div>
  <div id="kxRooms" style="margin-top:14px" hidden></div>
  <div id="kxChecks" style="margin-top:14px" hidden></div>
  <button class="btn pri fab" id="fabKx" hidden>+ Thêm phòng</button>
@@ -1121,6 +1122,26 @@ body.lpmode .abox{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
 .bbd{left:clamp(16px,3vw,30px);transform:none}
 @media(max-width:600px){.bbs{height:auto}.bbd{left:16px}}
 </style>
+<style id="wkcss">
+.wkbar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;background:var(--bg);border-radius:18px;box-shadow:var(--sh1)}
+.wkbar>div{flex:1;text-align:center}.wkbar b{display:block;font-size:16px}.wkbar span{font-size:12.5px;color:var(--mute)}.wkbar span.late{color:var(--bad);font-weight:600}
+.wkask{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 20px;border-radius:22px;margin-bottom:14px;color:#fff;background:radial-gradient(60% 120% at 100% 0%,rgb(255 150 70/.5),transparent 60%),var(--grad);box-shadow:0 12px 28px color-mix(in srgb,var(--pri) 25%,transparent)}
+.wkask>div{flex:1 1 240px}.wkask b{display:block;font-size:18px}.wkask span{font-size:13.5px;opacity:.9}.wkask .btn{background:#fff;color:var(--pri2);border:0}
+.wkme{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:22px;margin-bottom:14px;background:var(--bg);box-shadow:var(--sh1)}
+.wkme .e{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:var(--pris)}.wkme.stay .e{background:var(--secs)}
+.wkme .x{flex:1 1 200px;display:grid;gap:2px}.wkme small{font-size:12px;color:var(--mute);font-weight:700}.wkme b{font-size:17px}.wkme span{font-size:13.5px;color:var(--mute)}.wkme .tn{color:var(--ink)}
+.wkk{margin-bottom:12px}.wkacts{margin:0 0 14px}
+.wkroom{background:var(--bg);border-radius:18px;box-shadow:var(--sh1);padding:4px 16px;margin-bottom:12px}
+.wkrh{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;font-weight:800;font-size:14.5px;border-bottom:1px solid var(--line)}.wkrh span{font-weight:600;font-size:12.5px;color:var(--mute)}
+.wkr{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}.wkr+.wkr{border-top:1px solid var(--line)}
+.wkr .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none}
+.wkr .x{flex:1 1 200px;min-width:0}.wkr b{display:block;font-size:14.5px}.wkr .x span{font-size:13px;color:var(--mute)}.wkr em{color:#C25E00;font-style:normal;font-weight:600}
+.wkpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.wkpick button{display:grid;justify-items:center;gap:6px;padding:16px 10px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font:inherit;color:var(--ink);cursor:pointer}
+.wkpick span{font-size:32px}.wkpick b{font-size:15px}
+.wkpick button[aria-pressed=true]{border-color:var(--pri);background:var(--pris);box-shadow:0 8px 20px color-mix(in srgb,var(--pri) 18%,transparent)}
+@media(max-width:600px){.wkr .btn{min-height:34px}}
+</style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -1139,7 +1160,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const CFG=window.SCN_CONFIG||{};
 {const u=String(CFG.SUPABASE_URL||'').trim(),m=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);let o=u;if(m)o=`https://${m[1]}.supabase.co`;else{try{o=new URL(u).origin}catch{o=u.replace(/\/+$/,'')}}CFG.SUPABASE_URL=o;CFG.SUPABASE_ANON_KEY=String(CFG.SUPABASE_ANON_KEY||'').trim();CFG.USERNAME_DOMAIN=String(CFG.USERNAME_DOMAIN||'').trim().replace(/^@/,'').toLowerCase()}
 if(/DIEN_/i.test(CFG.USERNAME_DOMAIN||''))CFG.USERNAME_DOMAIN='';
-const COLS=['wishes','events','board','inbox','moments','showcase','config','students','tasks','attendance','funds','messages','points','rooms','dorm','roomchecks','roomclean','reacts','links','private'];
+const COLS=['weekend','wishes','events','board','inbox','moments','showcase','config','students','tasks','attendance','funds','messages','points','rooms','dorm','roomchecks','roomclean','reacts','links','private'];
 const DEF={className:'Lớp của tôi',year:'',teacher:'',groups:4,jobs:['Quét và lau sàn lớp','Lau bảng, xếp bàn ghế','Đổ rác','Tưới cây, tắt điện, đóng cửa'],dutyStart:'',overrides:{},drive:'Quỹ học kỳ',driveAmt:100000,sessions:2,dutyMode:'group',perDay:1,desks:0};
 const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',bed:'<path d="M3 19V6M3 14h18v5M21 19v-3.5a3 3 0 0 0-3-3h-7V14"/><circle cx="7" cy="11" r="2"/>',desk:'<path d="M3 9h18M5 9v10M19 9v10M8 9V6h8v3"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',check:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14.8c1.9.6 3 2.6 3 5.2"/>',wallet:'<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H3z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8 20h8"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',gear:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',ok:'<path d="M5 12l5 5 9-10"/>',broom:'<path d="M14 4l6 6M12 6l6 6-7 7H5v-6z"/><path d="M8 13l3 3"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1272,7 +1293,7 @@ function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('show',x===view));if(view==='cai-dat'&&!archLoaded&&typeof loadArchives==='function')loadArchives();
  $('viewTitle').firstChild.textContent=NAV.find(n=>n[0]===view)[1];
  document.body.classList.toggle('chatv',view==='trao-doi');if(view==='trao-doi'){requestAnimationFrame(fitChat);chatSeenAt=ls.get('snc-seen',0);ls.set('snc-seen',Date.now());chatStick=true;renderChat();const c=$('chat');requestAnimationFrame(()=>c.scrollTop=c.scrollHeight)}
- if(view==='gioi-thieu')renderShowcase();if(view==='hop-thu')renderInbox();if(view==='si-so'&&!aDirty&&$('aDate').value===ymd(new Date())&&!sesPick){const due=dueSes();aSes=due[0]||curSes();renderAtt()}sesPick=false;renderNav();scrollTo(0,0)}
+ if(view==='gioi-thieu')renderShowcase();if(view==='hop-thu')renderInbox();if(view==='ky-tuc-xa')renderKtx();if(view==='si-so'&&!aDirty&&$('aDate').value===ymd(new Date())&&!sesPick){const due=dueSes();aSes=due[0]||curSes();renderAtt()}sesPick=false;renderNav();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ---------- who am I ---------- */
@@ -2045,11 +2066,11 @@ function renderKtx(){
  let pres=0;rs.forEach(r=>{const d=M('dorm')[ds+'_'+r.id];if(d)pres+=(d.total||0)-(d.absents||[]).length});
  $('kxKpi').innerHTML=`<div class="kpi"><b>${rs.length}</b><span>Phòng</span></div><div class="kpi"><b>${bs.length}</b><span>Học sinh nội trú</span></div><div class="kpi"><b>${done.length?pres+'/'+done.reduce((s,r)=>s+(M('dorm')[ds+'_'+r.id].total||0),0):'—'}</b><span>Có mặt tối ${ds===today?'nay':dmy(ds)}</span></div><div class="kpi"><b>${rs.length-done.length}</b><span>Phòng chưa điểm danh</span></div>`;
  $('kxTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kt===kxTab));
- $('kxNight').hidden=kxTab!=='night';$('kxRooms').hidden=kxTab!=='rooms';$('kxChecks').hidden=kxTab!=='checks';$('kxClean').hidden=kxTab!=='clean';$('kxDateRow').hidden=!(kxTab==='night'||kxTab==='clean');
+ $('kxNight').hidden=kxTab!=='night';$('kxRooms').hidden=kxTab!=='rooms';$('kxChecks').hidden=kxTab!=='checks';$('kxClean').hidden=kxTab!=='clean';$('kxWeek').hidden=kxTab!=='week';$('kxDateRow').hidden=!(kxTab==='night'||kxTab==='clean');
  $('kxDateLbl').textContent=ds===today?'Hôm nay':DOW[pd(ds).getDay()];
- const fab=$('fabKx');fab.hidden=kxTab==='night'||kxTab==='clean'||(kxTab==='rooms'&&!isGV())||(kxTab==='checks'&&!canCheck());fab.textContent=kxTab==='rooms'?'+ Thêm phòng':'+ Kiểm tra phòng';
+ const fab=$('fabKx');fab.hidden=kxTab==='night'||kxTab==='clean'||kxTab==='week'||(kxTab==='rooms'&&!isGV())||(kxTab==='checks'&&!canCheck());fab.textContent=kxTab==='rooms'?'+ Thêm phòng':'+ Kiểm tra phòng';
  /* daily cleaning */
- renderClean(ds);
+ renderClean(ds);renderWeekend();if(window.__kxT!==kxTab){window.__kxT=kxTab;const ab=$('kxTab').querySelector('[aria-pressed=true]');if(ab&&$('kxTab').scrollWidth>$('kxTab').clientWidth)$('kxTab').scrollLeft=ab.offsetLeft-($('kxTab').clientWidth-ab.offsetWidth)/2}
  /* night */
  loadNight();const mine=new Set([...leaderRooms().map(r=>r.id),meStu()?.room].filter(Boolean));
  const blocks=[...rs].sort((a,b)=>(mine.has(b.id)-mine.has(a.id))).map(r=>({id:r.id,name:'Phòng '+String(r.name).replace(/^(P\.?|Phòng)\s*/i,''),r}));
@@ -2192,6 +2213,7 @@ function todoItems(){
   ts.filter(t=>isMine(t)&&(t.status==='todo'||t.status==='redo')&&!t.id.startsWith('truc-')).slice(0,3).forEach(t=>items.push({ic:'check',t:t.title,s:(t.status==='redo'?'Cần làm lại · ':'')+(t.due?'Hạn '+dmy(t.due):'Chưa có hạn'),btn:'Nộp ảnh',fn:()=>pickPhotos(t.id)}));
  }
  if(!items.length)items.push({done:1,ic:'ok',t:'Không có việc nào cần làm',s:'Mọi thứ đã xong cho hôm nay'});
+ wkTodo(items);
  return items;
 }
 let todoFns=[];
@@ -2588,6 +2610,69 @@ let sesMig=false;
 function migSes(){if(sesMig||!isGV()||!live||!M('config').main)return;sesMig=true;const c=M('config').main;if(+c.sessions!==2&&!c.ses2v)put('config','main',{...stripCfg(c),sessions:2,ses2v:true},{silent:true}),saveLocal(),flush()}
 var sesPick=false;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ses]');if(a){aSes=a.dataset.ses;aDirty=false;sesPick=true}},true);
+
+/* ---------- về nhà cuối tuần ---------- */
+const WK_LEAVE=['Chiều thứ 6','Tối thứ 6','Sáng thứ 7','Chiều thứ 7'],WK_BACK=['Chiều chủ nhật','Tối chủ nhật','Sáng thứ 2'],WK_PICK=['Bố/mẹ đón','Người thân đón','Tự về bằng xe khách/xe buýt','Tự về bằng xe máy/xe đạp'];
+let whOff=0,wkOpen='';
+function wkSat(off=0){const d=new Date();d.setHours(0,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w===6?0:6-w)+off*7);return ymd(d)}
+function wkDeadline(sat){const c=cfg(),day=c.whDay==null?4:+c.whDay,hr=c.whHour==null?20:+c.whHour,d=pd(sat);d.setDate(d.getDate()-((6-day+7)%7));d.setHours(hr,0,0,0);return d}
+const wkLocked=sat=>!isGV()&&Date.now()>wkDeadline(sat).getTime();
+const whLbl=sat=>{const a=pd(sat),b=new Date(a);b.setDate(b.getDate()+1);const f=new Date(a);f.setDate(f.getDate()-1);return`${pad(f.getDate())}/${pad(f.getMonth()+1)} – ${pad(b.getDate())}/${pad(b.getMonth()+1)}`};
+const wkDl=sat=>{const d=wkDeadline(sat);return`${DOW[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth()+1)} lúc ${d.getHours()}:00`};
+const wkGet=(sat,sid)=>M('weekend')[sat+'_'+sid];
+const canWkFor=s=>isGV()||(confirmed()&&(s.id===meId()||canLead()||leaderRooms().some(r=>r.id===s.room)));
+const WK_ST={pending:['Chờ duyệt','b-sub'],ok:['Đã duyệt','b-ok'],no:['Không duyệt','b-redo']};
+function wkLine(r){return r.go?`🏠 Về nhà · ${r.leave||'?'} → ${r.back||'?'}${r.pick?' · '+r.pick:''}`:'🏫 Ở lại trường'}
+function editWk(sid,sat){const s=M('students')[sid];if(!s)return;const old=wkGet(sat,sid);let go=old?!!old.go:true,lv=old?.leave||WK_LEAVE[0],bk=old?.back||WK_BACK[0],pk=old?.pick||WK_PICK[0];
+ openSheet(sid===meId()?'Đăng ký cuối tuần':'Đăng ký cho '+shortName(s.name),el=>{const ch=(id,arr2,v)=>`<div class="chips" id="${id}">${arr2.map(x=>`<button type="button" class="chip" aria-pressed="${x===v}">${x}</button>`).join('')}</div>`;
+  el.innerHTML=`<p class="small mute" style="margin:0 0 12px">Cuối tuần ${whLbl(sat)} · Hạn đăng ký: ${wkDl(sat)}</p>
+  <div class="wkpick"><button type="button" data-go="1" aria-pressed="${go}"><span>🏠</span><b>Về nhà</b></button><button type="button" data-go="0" aria-pressed="${!go}"><span>🏫</span><b>Ở lại trường</b></button></div>
+  <div id="wkGo" ${go?'':'hidden'}><span class="f">Rời trường</span>${ch('wkL',WK_LEAVE,lv)}<span class="f" style="margin-top:12px;display:block">Trở lại trường</span>${ch('wkB',WK_BACK,bk)}<span class="f" style="margin-top:12px;display:block">Cách về</span>${ch('wkP',WK_PICK,pk)}</div>
+  <div style="margin-top:12px"><label class="f" for="wkN">Ghi chú cho giáo viên (không bắt buộc)</label><input id="wkN" maxlength="120" value="${esc(old?.note||'')}" placeholder="VD: Em về sớm vì nhà có việc"></div>
+  <div class="acts" style="margin-top:14px"><button class="btn pri" id="wkSave">${old?'Cập nhật đăng ký':'Gửi đăng ký'}</button>${old?'<button class="btn" id="wkDel">Hủy đăng ký</button>':''}</div>`;
+  el.querySelector('.wkpick').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;go=b.dataset.go==='1';el.querySelectorAll('.wkpick button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('wkGo').hidden=!go};
+  const bind=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;set(b.textContent);$(id).querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  bind('wkL',v=>lv=v);bind('wkB',v=>bk=v);bind('wkP',v=>pk=v);
+  $('wkSave').onclick=()=>{if(wkLocked(sat)){toast('Đã quá hạn đăng ký — hãy nhắn giáo viên chủ nhiệm.');return}
+   put('weekend',sat+'_'+sid,{sid,name:s.name,room:s.room||'',week:sat,go,leave:go?lv:'',back:go?bk:'',pick:go?pk:'',note:$('wkN').value.trim(),status:isGV()?'ok':'pending',ts:Date.now()});closeSheet();toast(go?'Đã đăng ký về nhà 🏠':'Đã đăng ký ở lại trường')};
+  if($('wkDel'))$('wkDel').onclick=()=>{if(wkLocked(sat)){toast('Đã quá hạn — hãy nhắn giáo viên.');return}const p=del('weekend',sat+'_'+sid);closeSheet();toast('Đã hủy đăng ký',()=>restore('weekend',sat+'_'+sid,p))}})}
+function wkReport(sat){const c=cfg(),bs=boarders(),P=M('private'),go=[],stay=[],none=[];
+ bs.forEach(s=>{const r=wkGet(sat,s.id);if(!r)none.push(s);else if(r.go&&r.status!=='no')go.push([s,r]);else stay.push([s,r])});
+ const L=[`DANH SÁCH HỌC SINH NỘI TRÚ VỀ NHÀ CUỐI TUẦN – ${c.className}`,`Cuối tuần ${whLbl(sat)}/${pd(sat).getFullYear()}`,'',`🏠 Về nhà (${go.length}):`];
+ go.forEach(([s,r],i)=>L.push(`${i+1}. ${s.name}${s.room?' – '+roomName(s.room):''} – đi ${r.leave}, trở lại ${r.back} – ${r.pick}${isGV()&&P[s.id]?.parentPhone?' – SĐT PH: '+P[s.id].parentPhone:''}${r.status==='pending'?' (chờ duyệt)':''}`));
+ L.push('',`🏫 Ở lại trường (${stay.length}): ${stay.map(([s,r])=>s.name+(r.go&&r.status==='no'?' (không duyệt về)':'')).join(', ')||'—'}`);
+ if(none.length)L.push(`❔ Chưa đăng ký (${none.length}): ${none.map(s=>s.name).join(', ')}`);
+ if(c.teacher)L.push('',`GVCN: ${c.teacher}`);return L.join('\n')}
+function renderWeekend(){const el=$('kxWeek');if(!el||kxTab!=='week')return;const sat=wkSat(whOff),bs=boarders(),me=meStu(),meB=me&&(me.boarding||me.room),staff=isGV()||canLead()||leaderRooms().length>0,lock=wkLocked(sat),past=Date.now()>wkDeadline(sat).getTime();
+ const rs=bs.map(s=>wkGet(sat,s.id)),nGo=rs.filter(r=>r&&r.go&&r.status!=='no').length,nStay=rs.filter(r=>r&&(!r.go||r.status==='no')).length,nNone=rs.filter(r=>!r).length,nPend=rs.filter(r=>r&&r.status==='pending').length;
+ let h=`<div class="wkbar"><button class="btn sm" data-wk="prev" aria-label="Tuần trước">‹</button><div><b>Cuối tuần ${whLbl(sat)}</b><span class="${past?'late':''}">${past?'Đã hết hạn đăng ký':'Hạn đăng ký'}: ${wkDl(sat)}</span></div><button class="btn sm" data-wk="next" aria-label="Tuần sau">›</button></div>`;
+ if(meB){const r=wkGet(sat,meId());
+  h+=r?`<div class="wkme ${r.go?'go':'stay'}"><span class="e">${r.go?'🏠':'🏫'}</span><div class="x"><small>Đăng ký của bạn</small><b>${r.go?'Về nhà cuối tuần':'Ở lại trường'}</b><span>${r.go?esc(`${r.leave} → ${r.back} · ${r.pick}`):'Nhớ tham gia điểm danh tối ở KTX nhé'}</span>${r.tnote?`<span class="tn">💬 ${esc(r.tnote)}</span>`:''}</div><span class="badge ${WK_ST[r.status||'pending'][1]}">${WK_ST[r.status||'pending'][0]}</span>${!lock&&(r.status||'pending')==='pending'?`<button class="btn sm" data-wke="${esc(meId())}">Sửa</button>`:''}</div>`
+  :`<div class="wkask"><div><b>Cuối tuần này bạn về nhà hay ở lại?</b><span>${lock?'Đã hết hạn đăng ký — hãy nhắn giáo viên chủ nhiệm.':'Đăng ký trước '+wkDl(sat)+' để cô tổng hợp gửi ban quản lý KTX.'}</span></div>${lock?'':`<button class="btn pri" data-wke="${esc(meId())}">Đăng ký ngay</button>`}</div>`}
+ h+=`<div class="kpis wkk"><div class="kpi"><b>${nGo}</b><span>🏠 Về nhà</span></div><div class="kpi"><b>${nStay}</b><span>🏫 Ở lại</span></div><div class="kpi"><b>${nNone}</b><span>Chưa đăng ký</span></div><div class="kpi"><b>${nPend}</b><span>Chờ duyệt</span></div></div>`;
+ if(staff){h+=`<div class="acts wkacts">${isGV()&&nPend?`<button class="btn sm pri" data-wk="okall">Duyệt tất cả (${nPend})</button>`:''}<button class="btn sm" data-wk="copy">Sao chép danh sách gửi KTX</button>${isGV()?`<button class="btn sm ghost" data-wk="dl">Hạn đăng ký: ${DOW[(cfg().whDay==null?4:+cfg().whDay)]} ${cfg().whHour==null?20:cfg().whHour}:00</button>`:''}</div>`;
+  const groups=[...rooms().map(r=>({id:r.id,name:roomName(r.id)})),{id:'_none',name:'Chưa xếp phòng'}].map(g=>({...g,list:bs.filter(s=>g.id==='_none'?!s.room||!M('rooms')[s.room]:s.room===g.id)})).filter(g=>g.list.length);
+  h+=groups.map(g=>`<div class="wkroom"><div class="wkrh">${esc(g.name)}<span>${g.list.filter(s=>wkGet(sat,s.id)).length}/${g.list.length} đã đăng ký</span></div>${g.list.map(s=>{const r=wkGet(sat,s.id),st=r?(r.status||'pending'):'';
+   return`<div class="wkr"><span class="av" style="background:${avCol(s.id)}">${esc(initials(s.name))}</span><div class="x"><b>${esc(s.name)}</b><span>${r?esc(wkLine(r))+(r.note?' · “'+esc(r.note)+'”':''):'<em>Chưa đăng ký</em>'}</span></div>
+   ${r?`<span class="badge ${WK_ST[st][1]}">${WK_ST[st][0]}</span>`:''}${isGV()&&r&&st==='pending'?`<button class="btn sm" data-wko="${esc(s.id)}" aria-label="Duyệt">✓</button><button class="btn sm" data-wkn="${esc(s.id)}" aria-label="Không duyệt">✕</button>`:''}${canWkFor(s)&&(isGV()||(!lock&&st!=='ok'&&st!=='no'))?`<button class="btn sm ghost" data-wke="${esc(s.id)}">${r?'Sửa':'Đăng ký hộ'}</button>`:''}</div>`}).join('')}</div>`).join('')}
+ else if(!meB)h+=`<div class="empty">Mục này dành cho học sinh nội trú.</div>`;
+ if(!bs.length)h+=`<div class="empty">Chưa có học sinh nội trú — đánh dấu nội trú hoặc xếp phòng ở mục Học sinh.</div>`;
+ el.innerHTML=h;if(wkOpen&&view==='ky-tuc-xa'){const s=wkOpen;wkOpen='';setTimeout(()=>editWk(s,sat),60)}}
+$('kxWeek').addEventListener('click',e=>{const sat=wkSat(whOff),b=e.target.closest('[data-wk],[data-wke],[data-wko],[data-wkn]');if(!b)return;
+ if(b.dataset.wke){editWk(b.dataset.wke,sat);return}
+ if(b.dataset.wko||b.dataset.wkn){const sid=b.dataset.wko||b.dataset.wkn,r=wkGet(sat,sid);if(!r)return;
+  if(b.dataset.wko){put('weekend',sat+'_'+sid,{...stripCfg(r),status:'ok'});return}
+  openSheet('Không duyệt về nhà',el=>{el.innerHTML=`<label class="f" for="wkT">Lý do (học sinh sẽ thấy)</label><input id="wkT" maxlength="120" placeholder="VD: Cuối tuần có lịch học bồi dưỡng"><div class="acts" style="margin-top:12px"><button class="btn pri" id="wkTn">Xác nhận</button></div>`;$('wkTn').onclick=()=>{put('weekend',sat+'_'+sid,{...stripCfg(r),status:'no',tnote:$('wkT').value.trim()});closeSheet()}});return}
+ const a=b.dataset.wk;
+ if(a==='prev'||a==='next'){whOff+=a==='prev'?-1:1;renderWeekend()}
+ else if(a==='okall'){let n=0;boarders().forEach(s=>{const r=wkGet(sat,s.id);if(r&&(r.status||'pending')==='pending'){put('weekend',sat+'_'+s.id,{...stripCfg(r),status:'ok'},{silent:true});n++}});commit();toast(`Đã duyệt ${n} đăng ký`)}
+ else if(a==='copy'){const t=wkReport(sat);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Đã sao chép danh sách — dán vào nhóm KTX')).catch(()=>openSheet('Danh sách về nhà',el=>{el.innerHTML=`<pre style="white-space:pre-wrap;font:inherit;font-size:14px">${esc(t)}</pre>`}))}
+ else if(a==='dl')openSheet('Hạn đăng ký về nhà',el=>{const c=cfg();el.innerHTML=`<p class="small mute" style="margin:0 0 12px">Sau hạn này, học sinh và cán sự không tự sửa được nữa (giáo viên vẫn sửa được).</p><div class="row"><div><label class="f" for="dlD">Ngày</label><select id="dlD">${[1,2,3,4,5].map(d=>`<option value="${d}"${(c.whDay==null?4:+c.whDay)===d?' selected':''}>${DOW[d]}</option>`).join('')}</select></div><div><label class="f" for="dlH">Giờ</label><select id="dlH">${[7,10,12,17,20,21,22].map(x=>`<option value="${x}"${(c.whHour==null?20:+c.whHour)===x?' selected':''}>${x}:00</option>`).join('')}</select></div></div><div class="acts" style="margin-top:12px"><button class="btn pri" id="dlS">Lưu</button></div>`;
+  $('dlS').onclick=()=>{put('config','main',{...stripCfg(cfg()),whDay:+$('dlD').value,whHour:+$('dlH').value});closeSheet();toast('Đã lưu hạn đăng ký')}})});
+function wkTodo(items){const sat=wkSat(0),w=new Date().getDay(),me=meStu(),dl=wkDeadline(sat);if(w===6)return;
+ if(me&&(me.boarding||me.room)&&!wkGet(sat,meId())&&Date.now()<dl.getTime())items.push({hot:(dl-Date.now())<2*864e5?1:0,ic:'bed',t:'Đăng ký về nhà cuối tuần',s:'Hạn: '+wkDl(sat),btn:'Đăng ký',fn:()=>{whOff=0;kxTab='week';wkOpen=meId();if(location.hash==='#ky-tuc-xa')renderKtx();else location.hash='ky-tuc-xa'}});
+ if(isGV()&&w>=3){const bs=boarders(),none=bs.filter(s=>!wkGet(sat,s.id)).length,pend=bs.filter(s=>(wkGet(sat,s.id)||{}).status==='pending').length;
+  if(none||pend)items.push({hot:pend?1:0,ic:'bed',t:'Về nhà cuối tuần'+(pend?`: ${pend} chờ duyệt`:'')+(none?` · ${none} chưa đăng ký`:''),s:'Cuối tuần '+whLbl(sat),btn:'Xem',fn:()=>{whOff=0;kxTab='week';location.hash='ky-tuc-xa'}})}}
 
 /* ---------- boot ---------- */
 $('aDate').value=ymd(new Date());aSes=new Date().getHours()>=12?'c':'s';
