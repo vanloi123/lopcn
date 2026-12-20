@@ -402,7 +402,33 @@ body.chatv main{padding-bottom:16px}
 </section>
 
 <style>
-.slist{display:grid}.perm{font-size:13px;min-width:520px}.perm td,.perm th{text-align:center;padding:8px 6px}.perm td:first-child,.perm th:first-child{text-align:left}.perm .y{color:var(--ok);font-weight:800}.perm .n{color:var(--mute)}
+.slist{display:grid}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--pris);color:var(--pri2);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-bottom:12px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.srow .ck2{width:22px;height:22px;flex:none;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}.srow.on .ck2{background:var(--pri);border-color:var(--pri)}.srow.on{background:var(--pris)}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 16px);z-index:36;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px);box-shadow:0 12px 30px rgb(0 0 0/.3)}
+.selbar b{margin-right:6px;font-size:14px}.selbar .btn{min-height:38px;padding:0 12px;font-size:13.5px;background:rgb(255 255 255/.12);color:var(--bg);border-color:transparent}.selbar .btn.pri{background:var(--pri);color:#fff}
+.gboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;align-items:start}
+.gcol{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:120px;transition:border-color .15s,background .15s}
+.gcol.over{border-color:var(--pri);background:var(--pris)}.gcol.none{border-style:dashed}
+.gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gh b{font-size:16px}.gh span{font-size:12.5px;color:var(--mute)}.gh .btn{margin-left:auto}
+.gl{display:flex;flex-direction:column;gap:6px}
+.gchip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 10px 6px 6px;text-align:left;font-weight:600;font-size:14px;cursor:pointer;width:100%}
+.gchip .av{width:28px;height:28px;font-size:11px}.gchip i{font-style:normal;margin-left:auto;font-size:11px;font-weight:800;color:var(--pri2);background:var(--pris);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.gchip.on{border-color:var(--pri);background:var(--pris);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 35%,transparent)}.gchip[draggable=true]{cursor:grab}.gchip:disabled{cursor:default;opacity:1;color:inherit}
+.front{text-align:center;font-weight:800;font-size:13px;letter-spacing:.02em;color:#fff;background:linear-gradient(90deg,#0B1A33,#12306A);border-radius:12px;padding:8px;margin:0 auto 14px;max-width:420px}
+.desks{display:grid;gap:10px;min-width:max-content}
+.desk{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px;min-width:128px;transition:border-color .15s}
+.desk.duty{border-color:var(--sec)}.desk .dn{font-size:11.5px;font-weight:800;color:var(--mute);margin-bottom:6px;display:flex;justify-content:space-between}
+.seats{display:grid;gap:5px}
+.seat{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-height:38px;padding:4px 8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.seat.on{background:var(--pri);border-color:var(--pri);color:#fff}.seat.empty{background:transparent;border-style:dashed;color:var(--mute);font-weight:500;text-align:center}.seat.empty.tgt{border-color:var(--pri);color:var(--pri2);background:var(--pris)}
+.seat:disabled{cursor:default}
+.rlist{display:grid;gap:8px}
+.rrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.rrow .rn{flex:1 1 190px;min-width:0}.rrow .rn b{display:block}.rrow .rn span{font-size:12.5px;color:var(--mute)}
+.rrow .who2{display:flex;align-items:center;gap:8px;flex:1 1 180px;font-weight:700}.rrow .who2 .av{width:30px;height:30px;font-size:11px}.rrow .vac{color:var(--mute);font-weight:500;font-style:italic}
+.rsec{font-size:13px;font-weight:800;color:var(--mute);margin:16px 0 8px}.perm{font-size:13px;min-width:520px}.perm td,.perm th{text-align:center;padding:8px 6px}.perm td:first-child,.perm th:first-child{text-align:left}.perm .y{color:var(--ok);font-weight:800}.perm .n{color:var(--mute)}
 .imap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}.imap select{min-height:40px;padding:6px 8px;font-size:14px}
 .ptab{font-size:13px}.ptab td,.ptab th{padding:6px 8px}
 .warn{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}.srow{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;cursor:pointer}
@@ -411,9 +437,16 @@ body.chatv main{padding-bottom:16px}
 <section class="view" id="v-hoc-sinh">
  <div class="head"><div><h2>Học sinh</h2><p id="hsCount"></p></div>
   <div class="row" id="hsTools" style="flex:0 1 auto" hidden><button class="btn acc" id="impBtn">Tải file danh sách</button><button class="btn" id="expBtn">Xuất Excel</button><button class="btn ghost" id="tplBtn">File mẫu</button></div></div>
+ <div class="seg kxtabs" id="hsTab" role="group" aria-label="Chế độ xem học sinh" style="margin-bottom:14px"><button data-t="list" aria-pressed="true">Danh sách</button><button data-t="groups" aria-pressed="false">Tổ</button><button data-t="seats" aria-pressed="false">Sơ đồ bàn</button><button data-t="roles" aria-pressed="false">Chức vụ</button></div>
+ <div id="hsListWrap">
  <div class="chips" id="hsFilter" style="margin-bottom:10px" hidden></div>
  <div class="search" style="max-width:420px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sSearch" type="search" placeholder="Tìm tên, tổ hoặc chức vụ" aria-label="Tìm học sinh"></div>
  <div class="slist" id="hsList" style="margin-top:8px"></div>
+ </div>
+ <div id="hsGroups" hidden></div>
+ <div id="hsSeats" hidden></div>
+ <div id="hsRoles" hidden></div>
+ <div class="selbar" id="selBar" hidden></div>
  <button class="btn pri fab" id="fabStu">+ Thêm học sinh</button>
 </section>
 
@@ -1216,15 +1249,17 @@ function renderStudents(){
  let h='',g=-1;for(const s of st){if(+s.group!==g){g=+s.group;h+=`<div class="agroup">Tổ ${g} · ${all.filter(x=>+x.group===g).length} bạn</div>`}
   const acc=gv&&db?(pend.has(s.id)?'<span class="badge b-sub">Chờ xác nhận</span>':s.uid?'<span class="badge b-ok">Đã xác nhận</span>':''):'';
   h+=`<div class="srow" style="cursor:${gv?'pointer':'default'}"${gv?` data-sedit="${esc(s.id)}" role="button" tabindex="0"`:''}><span class="av"${s.role?'':' style="background:var(--soft);color:var(--ink)"'}>${esc(initials(s.name))}</span><span class="x"><b>${esc(s.name)}</b><span>${esc([s.role||'Học sinh',s.gender,s.desk&&'Bàn '+s.desk,s.room?roomName(s.room):s.boarding?'Nội trú':''].filter(Boolean).join(' · '))}</span></span>${acc}${gv&&pend.has(s.id)?`<button class="btn sm pri" data-conf="${esc(s.id)}">Xác nhận</button>`:''}</div>`}
+ if(selMode)h=h.replace(/<div class="srow"([^>]*?)data-sedit="([^"]+)"([^>]*)><span class="av"/g,(m0,a,id,b)=>`<div class="srow${selSet.has(id)?' on':''}"${a}data-sedit="${id}"${b}><span class="ck2">${selSet.has(id)?ic('ok',14):''}</span><span class="av"`);
  $('hsList').innerHTML=h||(all.length?'<div class="empty">Không có học sinh ở mục này.</div>':`<div class="empty">Chưa có học sinh.${gv?'<br><br><button class="btn acc" data-imp="1">Tải file danh sách lên</button>':''}</div>`);
- $('fabStu').hidden=!gv;
+ $('fabStu').hidden=!gv||hsTab!=='list'||selMode;
+ renderArrange();
 }
 $('sSearch').oninput=renderStudents;
 $('hsFilter').onclick=e=>{const b=e.target.closest('[data-hf]');if(b){hsF=b.dataset.hf;renderStudents()}};
 function confirmLink(sid){const u=Object.entries(M('links')).find(([u,l])=>l&&l.sid===sid&&M('students')[sid].uid!==u)?.[0];if(!u)return;const s=M('students')[sid];
  Object.entries(M('links')).forEach(([u2,l])=>{if(l&&l.sid===sid&&u2!==u)outbox.push({k:uid(),op:'del',col:'links',id:u2})});
  const prev=put('students',sid,{...stripCfg(s),uid:u});toast(`Đã xác nhận tài khoản của ${last(s.name)}`,()=>restore('students',sid,prev))}
-$('hsList').onclick=e=>{if(e.target.closest('[data-imp]'))return pickList();const c=e.target.closest('[data-conf]');if(c){e.stopPropagation();return confirmLink(c.dataset.conf)}const b=e.target.closest('[data-sedit]');if(b&&isGV())editStu(b.dataset.sedit)};
+$('hsList').onclick=e=>{if(e.target.closest('[data-imp]'))return pickList();const c=e.target.closest('[data-conf]');if(c){e.stopPropagation();return confirmLink(c.dataset.conf)}const b=e.target.closest('[data-sedit]');if(!b||!isGV())return;if(selMode){const id=b.dataset.sedit;selSet.has(id)?selSet.delete(id):selSet.add(id);renderStudents();return}editStu(b.dataset.sedit)};
 $('hsList').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.sedit&&isGV())editStu(e.target.dataset.sedit)};
 function editStu(id){openSheet(id?'Sửa thông tin':'Thêm học sinh',el=>{const s=id?M('students')[id]:null,pv=(id&&M('private')[id])||{},c=cfg(),n=+c.groups||1;
  const lk=id?Object.entries(M('links')).filter(([u,l])=>l&&l.sid===id):[];
@@ -1232,8 +1267,8 @@ function editStu(id){openSheet(id?'Sửa thông tin':'Thêm học sinh',el=>{con
  <form id="fStu" class="grid" style="gap:14px"><div><label class="f" for="sName">Họ tên</label><input id="sName" required value="${esc(s?.name||'')}"></div>
  <div class="row"><div><label class="f">Tổ</label><div class="chips" id="sGrp">${Array.from({length:n},(_,k)=>`<button type="button" class="chip" data-g="${k+1}" aria-pressed="${(+s?.group||1)===k+1}">Tổ ${k+1}</button>`).join('')}</div></div>
  <div style="flex:0 1 auto"><label class="f">Giới tính</label><div class="seg" id="sGen" role="radiogroup">${['Nam','Nữ'].map(x=>`<button type="button" role="radio" data-x="${x}" aria-checked="${s?.gender===x}">${x}</button>`).join('')}</div></div></div>
- <div><label class="f" for="sRole">Chức vụ</label><input id="sRole" list="roles" value="${esc(s?.role||'')}" placeholder="Để trống nếu không có"><datalist id="roles">${['Lớp trưởng','Lớp phó học tập','Lớp phó lao động','Lớp phó văn thể','Thủ quỹ','Bí thư chi đoàn','Tổ trưởng'].map(r=>`<option>${r}</option>`).join('')}</datalist></div>
- <div class="row"><div><label class="f" for="sDesk">Bàn số</label><input id="sDesk" type="number" min="1" inputmode="numeric" value="${esc(s?.desk||'')}" placeholder="VD: 3"></div><div><label class="f" for="sRoom">Ký túc xá</label><select id="sRoom"><option value="">Không ở nội trú</option><option value="_b"${s?.boarding&&!s?.room?' selected':''}>Nội trú, chưa xếp phòng</option>${rooms().map(r=>`<option value="${esc(r.id)}"${s?.room===r.id?' selected':''}>${esc(roomName(r.id))}</option>`).join('')}</select></div></div>
+ <div><label class="f" for="sRole">Chức vụ</label><div style="display:flex;gap:6px"><input id="sRole" list="roles" value="${esc(s?.role||'')}" placeholder="Để trống nếu không có"><button type="button" class="btn sm ghost" data-clr="sRole" aria-label="Bỏ chức vụ">Bỏ</button></div><datalist id="roles">${['Lớp trưởng','Lớp phó học tập','Lớp phó lao động','Lớp phó văn thể','Thủ quỹ','Bí thư chi đoàn','Tổ trưởng'].map(r=>`<option>${r}</option>`).join('')}</datalist></div>
+ <div class="row"><div><label class="f" for="sDesk">Bàn số</label><div style="display:flex;gap:6px"><input id="sDesk" type="number" min="1" inputmode="numeric" value="${esc(s?.desk||'')}" placeholder="VD: 3"><button type="button" class="btn sm ghost" data-clr="sDesk" aria-label="Bỏ bàn">Bỏ</button></div></div><div><label class="f" for="sRoom">Ký túc xá</label><select id="sRoom"><option value="">Không ở nội trú</option><option value="_b"${s?.boarding&&!s?.room?' selected':''}>Nội trú, chưa xếp phòng</option>${rooms().map(r=>`<option value="${esc(r.id)}"${s?.room===r.id?' selected':''}>${esc(roomName(r.id))}</option>`).join('')}</select></div></div>
  <details class="more" style="margin:0"${pv.dob||pv.parentPhone?' open':''}><summary>Thông tin riêng — chỉ giáo viên xem</summary><div class="grid" style="gap:12px">
   <div class="row"><div><label class="f" for="pDob">Ngày sinh</label><input id="pDob" value="${esc(pv.dob||'')}" placeholder="dd/mm/yyyy"></div><div><label class="f" for="pCode">Mã học sinh</label><input id="pCode" value="${esc(s?.code||'')}"></div></div>
   <div class="row"><div><label class="f" for="pPar">Họ tên phụ huynh</label><input id="pPar" value="${esc(pv.parentName||'')}"></div><div><label class="f" for="pPhone">SĐT phụ huynh</label><input id="pPhone" type="tel" value="${esc(pv.parentPhone||'')}"></div></div>
@@ -1242,7 +1277,7 @@ function editStu(id){openSheet(id?'Sửa thông tin':'Thêm học sinh',el=>{con
  ${id&&db?`<div class="warn"><b>Tài khoản:</b> ${s?.uid?`đã xác nhận (${esc(acctLbl(s.uid))})`:lk.length?`${esc(acctLbl(lk[0][0]))} đã chọn tên này, chờ xác nhận`:'chưa có tài khoản nào chọn tên này'}<div class="acts" style="margin-top:8px">${lk.length&&!s?.uid?`<button type="button" class="btn sm pri" id="sConf">Xác nhận</button>`:''}${lk.length||s?.uid?`<button type="button" class="btn sm" id="sUnlink">Gỡ liên kết</button>`:''}${s?.uid||lk.length?`<button type="button" class="btn sm" id="sPw">Đặt lại mật khẩu</button>`:''}</div></div>`:''}
  <button class="btn pri wide" type="submit">Lưu</button>${id?`<button class="btn ghost bad" type="button" id="sDel">Xóa khỏi danh sách</button>`:''}</form>
  <div id="fBulk" class="grid" style="gap:12px" hidden><p class="small mute" style="margin:0">Dán danh sách từ Excel hoặc Zalo, mỗi dòng một tên. Học sinh được chia đều vào ${n} tổ.</p><textarea id="bulk" rows="8" aria-label="Danh sách tên"></textarea><button class="btn pri wide" id="bulkAdd" type="button">Thêm vào lớp</button></div>`;
- let grp=+s?.group||1,gen=s?.gender||'';
+ let grp=+s?.group||1,gen=s?.gender||'';el.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{$(b.dataset.clr).value='';$(b.dataset.clr).focus()});
  $('sGrp').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;grp=+b.dataset.g;$('sGrp').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  $('sGen').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;gen=gen===b.dataset.x?'':b.dataset.x;$('sGen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.x===gen))};
  if(!id)$('stMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='file'){closeSheet();pickList();return}const many=b.dataset.m==='many';$('fStu').hidden=many;$('fBulk').hidden=!many;$('stMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -1257,6 +1292,123 @@ function editStu(id){openSheet(id?'Sửa thông tin':'Thêm học sinh',el=>{con
  if(!id)$('bulkAdd').onclick=()=>{const names=$('bulk').value.split('\n').map(x=>x.replace(/^\s*\d+[.)\-\s]+/,'').trim()).filter(Boolean);if(!names.length)return;const base=students().length;
   names.forEach((nm,i)=>put('students',uid(),{name:nm,group:((base+i)%n)+1,role:''},{silent:true}));commit();closeSheet();toast(`Đã thêm ${names.length} học sinh`)};
  if(!id)setTimeout(()=>$('sName').focus(),50)})}
+
+/* ---------- arrange groups / seats / roles ---------- */
+let hsTab='list',selMode=false,selSet=new Set(),seatSel=null;
+const ROLES=[['Lớp trưởng','Báo sĩ số, giao việc, chấm thi đua'],['Lớp phó học tập','Báo sĩ số, giao việc, chấm thi đua'],['Lớp phó lao động','Báo sĩ số, giao việc, chấm thi đua'],['Lớp phó văn thể','Báo sĩ số, giao việc, chấm thi đua'],['Bí thư chi đoàn','Báo sĩ số, giao việc, chấm thi đua'],['Thủ quỹ','Ghi thu chi quỹ lớp']];
+const stuData=s=>{const{id,at,by,...r}=s;return r};
+function batch(label,fn,undoLabel){const undo=[];const P=(col,id,data)=>{undo.push([col,id,M(col)[id]]);put(col,id,data,{silent:true})};fn(P);if(!undo.length){toast('Không có gì thay đổi');return}commit();
+ toast(label,()=>{undo.reverse().forEach(([c,i,pv])=>{if(pv)outbox.push({k:uid(),op:'set',col:c,id:i,data:{...pv,at:Date.now()}});else outbox.push({k:uid(),op:'del',col:c,id:i})});commit();toast(undoLabel||'Đã hoàn tác')},7000)}
+const setStu=(P,s,patch)=>P('students',s.id,{...stuData(s),...patch});
+const shortName=n=>String(n||'').trim().split(/\s+/).slice(-2).join(' ');
+function renderArrange(){const gv=isGV();
+ $('hsTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===hsTab));
+ $('hsListWrap').hidden=hsTab!=='list';$('hsGroups').hidden=hsTab!=='groups';$('hsSeats').hidden=hsTab!=='seats';$('hsRoles').hidden=hsTab!=='roles';
+ if(hsTab==='list'){$('hsTools').hidden=!gv;const extra=gv&&students().length?`<button class="btn ${selMode?'pri':''}" id="selTog">${selMode?'Xong':'Chọn nhiều'}</button>`:'';
+  if(!$('selTog')&&extra)$('hsTools').insertAdjacentHTML('afterbegin',extra);else if($('selTog')){$('selTog').textContent=selMode?'Xong':'Chọn nhiều';$('selTog').className='btn'+(selMode?' pri':'')}}
+ else $('hsTools').hidden=true;
+ if(hsTab==='groups')renderGroups();if(hsTab==='seats')renderSeats();if(hsTab==='roles')renderRoles();
+ drawSelBar()}
+function drawSelBar(){const bar=$('selBar'),gv=isGV();let n=0,html='';
+ if(gv&&hsTab==='list'&&selMode){n=selSet.size;html=`<b>Đã chọn ${n}</b>${n?`<button class="btn" data-ba="group">Chuyển tổ</button><button class="btn" data-ba="desk">Đặt bàn</button><button class="btn" data-ba="role">Chức vụ</button><button class="btn" data-ba="room">Phòng KTX</button>`:''}<button class="btn" data-ba="all">${n===students().length?'Bỏ chọn hết':'Chọn hết'}</button>`}
+ else if(gv&&hsTab==='groups'&&selSet.size){n=selSet.size;html=`<b>Đã chọn ${n} bạn</b><span class="small" style="opacity:.8">Bấm “Chuyển vào đây” ở tổ mới</span><button class="btn" data-ba="clear">Bỏ chọn</button>`}
+ else if(gv&&hsTab==='seats'&&seatSel){const s=M('students')[seatSel];html=`<b>${esc(shortName(s?.name))}</b><span class="small" style="opacity:.85">Chạm bạn khác để đổi chỗ, hoặc chạm ô trống</span>${s?.desk?'<button class="btn" data-ba="unseat">Bỏ khỏi bàn</button>':''}<button class="btn" data-ba="clear">Hủy</button>`}
+ bar.hidden=!html;bar.innerHTML=html}
+$('hsTab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;hsTab=b.dataset.t;selSet.clear();seatSel=null;selMode=false;renderStudents()};
+$('hsTools').addEventListener('click',e=>{if(e.target.id==='selTog'){selMode=!selMode;selSet.clear();renderStudents()}});
+/* groups board */
+function renderGroups(){const gv=isGV(),c=cfg(),n=+c.groups||1,st=students(),sel=selSet.size;
+ const cols=Array.from({length:n},(_,i)=>i+1),none=st.filter(s=>!(+s.group>=1&&+s.group<=n));
+ const col=(g,list,title)=>{const tt=list.find(s=>/tổ trưởng/i.test(s.role||''));return`<div class="gcol${g==='0'?' none':''}" data-g="${g}"><div class="gh"><b>${title}</b><span>${list.length} bạn${tt?' · TT: '+esc(last(tt.name)):''}</span>${gv&&sel&&g!=='0'?`<button class="btn sm pri" data-mvg="${g}">Chuyển vào đây</button>`:''}</div><div class="gl">${list.map(s=>`<button class="gchip${selSet.has(s.id)?' on':''}" data-gs="${esc(s.id)}"${gv?' draggable="true"':' disabled'}><span class="av"${s.role?'':' style="background:var(--soft);color:var(--ink)"'}>${esc(initials(s.name))}</span>${esc(s.name)}${s.role?`<i>${esc(s.role)}</i>`:''}</button>`).join('')||'<p class="small mute" style="margin:6px 2px">Chưa có ai</p>'}</div></div>`};
+ $('hsGroups').innerHTML=(gv?`<div class="hint">${ic('users',18)}<span>Chạm để chọn một hoặc nhiều bạn, rồi bấm <b>Chuyển vào đây</b> ở tổ mới. Trên máy tính có thể kéo thả. Nhiệm vụ và lịch trực theo tổ sẽ tự đi theo.</span></div>
+  <div class="tbar"><button class="btn sm" id="gAdd">+ Thêm tổ</button><button class="btn sm" id="gDel"${n<=1||st.some(s=>+s.group===n)?' disabled title="Chuyển hết học sinh khỏi tổ cuối trước"':''}>Bớt tổ ${n}</button><button class="btn sm ghost" id="gEven">Chia đều lại các tổ</button></div>`:'')+
+  `<div class="gboard">${cols.map(g=>col(String(g),st.filter(s=>+s.group===g),'Tổ '+g)).join('')}${none.length?col('0',none,'Chưa có tổ'):''}</div>`}
+function moveTo(g,ids){const n=+g;batch(`Đã chuyển ${ids.length} bạn sang Tổ ${n}`,P=>ids.forEach(id=>{const s=M('students')[id];if(s&&+s.group!==n){const{...x}=s;setStu(P,{id,...x},{group:n})}}));selSet.clear();renderStudents()}
+$('hsGroups').addEventListener('click',e=>{if(!isGV())return;
+ const mv=e.target.closest('[data-mvg]');if(mv){moveTo(mv.dataset.mvg,[...selSet]);return}
+ const ch=e.target.closest('[data-gs]');if(ch){const id=ch.dataset.gs;selSet.has(id)?selSet.delete(id):selSet.add(id);renderGroups();drawSelBar();return}
+ if(e.target.id==='gAdd'){const c=cfg();batch(`Đã thêm Tổ ${(+c.groups||1)+1}`,P=>P('config','main',{...stripCfg(c),groups:(+c.groups||1)+1}));return}
+ if(e.target.id==='gDel'){const c=cfg();batch(`Đã bớt Tổ ${c.groups}`,P=>P('config','main',{...stripCfg(c),groups:Math.max(1,(+c.groups||1)-1)}));return}
+ if(e.target.id==='gEven'){const n=+cfg().groups||1;openSheet('Chia đều lại các tổ?',el=>{el.innerHTML=`<p style="margin:0">Xếp lại toàn bộ ${students().length} học sinh vào ${n} tổ, mỗi tổ khoảng ${Math.ceil(students().length/n)} bạn, theo thứ tự tên. Có thể hoàn tác ngay sau đó.</p><button class="btn pri wide" id="gEvGo">Chia đều</button>`;
+  $('gEvGo').onclick=()=>{closeSheet();const st=[...students()].sort((a,b)=>last(a.name).localeCompare(last(b.name),'vi')||a.name.localeCompare(b.name,'vi'));batch(`Đã chia ${st.length} bạn vào ${n} tổ`,P=>st.forEach((s,i)=>{const g=i%n+1;if(+s.group!==g)setStu(P,s,{group:g})}))}})}});
+let dragId=null;
+$('hsGroups').addEventListener('dragstart',e=>{const ch=e.target.closest('[data-gs]');if(!ch)return;dragId=ch.dataset.gs;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch{}});
+$('hsGroups').addEventListener('dragover',e=>{const c=e.target.closest('.gcol');if(!c||c.dataset.g==='0'||!dragId)return;e.preventDefault();document.querySelectorAll('.gcol.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+$('hsGroups').addEventListener('dragleave',e=>{const c=e.target.closest('.gcol');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+$('hsGroups').addEventListener('drop',e=>{const c=e.target.closest('.gcol');if(!c||!dragId)return;e.preventDefault();c.classList.remove('over');const ids=selSet.has(dragId)?[...selSet]:[dragId];dragId=null;moveTo(c.dataset.g,ids)});
+/* seat map */
+function renderSeats(){const gv=isGV(),c=cfg(),st=students(),per=Math.max(1,+c.perDesk||2),cols=Math.max(1,+c.deskCols||4),D=Math.max(deskCount(),Math.ceil(st.length/per),1);
+ const duty=new Set(dutyOf(ymd(new Date())).filter(x=>x[0]==='b').map(x=>+x.slice(1)));
+ const desks=Array.from({length:D},(_,i)=>i+1),un=st.filter(s=>!+s.desk||+s.desk>D);
+ $('hsSeats').innerHTML=(gv?`<div class="hint">${ic('desk',18)}<span>Chạm một bạn, rồi chạm bạn khác để <b>đổi chỗ</b>, hoặc chạm <b>ô trống</b> để chuyển sang bàn đó.${innerWidth<700&&cols>2?' Vuốt ngang để xem cả sơ đồ.':''}</span></div>
+  <div class="tbar"><span class="small mute">Số dãy</span><button class="btn sm" data-sc="cols:-1" aria-label="Bớt dãy">−</button><b>${cols}</b><button class="btn sm" data-sc="cols:1" aria-label="Thêm dãy">+</button>
+  <span class="small mute" style="margin-left:8px">Mỗi bàn</span><button class="btn sm" data-sc="per:-1" aria-label="Bớt chỗ">−</button><b>${per}</b><button class="btn sm" data-sc="per:1" aria-label="Thêm chỗ">+</button>
+  <button class="btn sm" data-sc="add:1" style="margin-left:8px">+ Thêm bàn</button><button class="btn sm ghost" id="sAuto">Xếp lại tự động</button></div>`:'')+
+  `<div class="scroll" style="padding-bottom:6px"><div class="front">BẢNG</div><div class="desks" style="grid-template-columns:repeat(${cols},minmax(128px,1fr))">${desks.map(d=>{const occ=st.filter(s=>+s.desk===d),free=Math.max(0,per-occ.length);
+   return`<div class="desk${duty.has(d)?' duty':''}" data-desk="${d}"><div class="dn"><span>Bàn ${d}</span>${duty.has(d)?'<span style="color:var(--secd)">Trực hôm nay</span>':''}</div><div class="seats">${occ.map(s=>`<button class="seat${seatSel===s.id?' on':''}" data-seat="${esc(s.id)}" title="${esc(s.name)}"${gv?'':' disabled'}>${esc(shortName(s.name))}</button>`).join('')}${Array.from({length:free},()=>`<button class="seat empty${seatSel?' tgt':''}" data-empty="${d}"${gv?'':' disabled'}>${seatSel?'Chuyển vào':'Trống'}</button>`).join('')}</div></div>`}).join('')}</div></div>`+
+  (un.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Chưa có chỗ (${un.length})</h3><div class="chips">${un.map(s=>`<button class="seat${seatSel===s.id?' on':''}" style="flex:0 0 auto" data-seat="${esc(s.id)}"${gv?'':' disabled'}>${esc(s.name)}</button>`).join('')}</div></div>`:'')}
+$('hsSeats').addEventListener('click',e=>{if(!isGV())return;
+ const sc=e.target.closest('[data-sc]');if(sc){const[k,v]=sc.dataset.sc.split(':'),c=cfg(),x=+v;let patch={};
+  if(k==='cols')patch.deskCols=Math.min(8,Math.max(1,(+c.deskCols||4)+x));if(k==='per')patch.perDesk=Math.min(4,Math.max(1,(+c.perDesk||2)+x));if(k==='add')patch.desks=deskCount()+1;
+  put('config','main',{...stripCfg(c),...patch});return}
+ if(e.target.id==='sAuto'){$('dAuto').click();return}
+ const se=e.target.closest('[data-seat]');if(se){const id=se.dataset.seat;
+  if(!seatSel||seatSel===id){seatSel=seatSel===id?null:id;renderSeats();drawSelBar();return}
+  const aid=seatSel,a=M('students')[aid],b=M('students')[id];const da=+a.desk||0,db0=+b.desk||0;seatSel=null;
+  if(da===db0){renderSeats();drawSelBar();return}
+  batch(`Đã đổi chỗ ${shortName(a.name)} và ${shortName(b.name)}`,P=>{setStu(P,{id:aid,...a},{desk:db0});setStu(P,{id,...b},{desk:da})});return}
+ const em=e.target.closest('[data-empty]');if(em&&seatSel){const a=M('students')[seatSel],d=+em.dataset.empty,sid=seatSel;seatSel=null;batch(`Đã chuyển ${shortName(a.name)} sang bàn ${d}`,P=>setStu(P,{id:sid,...a},{desk:d}));return}});
+/* roles */
+function holders(pred){return students().filter(pred)}
+function renderRoles(){const gv=isGV(),n=+cfg().groups||1,st=students(),rs=rooms();
+ const row=(key,name,desc,list,extra='')=>`<div class="rrow"><div class="rn"><b>${esc(name)}</b><span>${esc(desc)}</span></div><div class="who2">${list.length?list.map(s=>`<span class="av">${esc(initials(s.name))}</span>${esc(s.name)}`).join(', '):'<span class="vac">Chưa có</span>'}</div>${gv?`<button class="btn sm" data-rp="${esc(key)}">${list.length?'Đổi':'Chọn'}</button>${list.length?`<button class="btn sm ghost bad" data-rc="${esc(key)}">Bỏ</button>`:''}`:''}${extra}</div>`;
+ const std=new Set(ROLES.map(r=>r[0].toLowerCase()));
+ const others=[...new Set(st.map(s=>s.role).filter(r=>r&&!std.has(r.toLowerCase())&&!/^tổ trưởng$/i.test(r)))];
+ $('hsRoles').innerHTML=(gv?`<div class="hint">${ic('users',18)}<span>Giao chức vụ ở đây: mỗi chức vụ một bạn. Giao cho bạn đã có chức vụ khác thì chức vụ cũ của bạn đó được bỏ trống. Quyền trên trang đi theo chức vụ (cần tài khoản đã được xác nhận).</span></div>`:'')+
+  `<div class="rsec">Ban cán sự lớp</div><div class="rlist">${ROLES.map(([r,d])=>row('c:'+r,r,d,holders(s=>(s.role||'').toLowerCase()===r.toLowerCase()))).join('')}</div>`+
+  `<div class="rsec">Tổ trưởng</div><div class="rlist">${Array.from({length:n},(_,i)=>row('t:'+(i+1),'Tổ trưởng tổ '+(i+1),'Phụ trách tổ, nhắc trực nhật',holders(s=>+s.group===i+1&&/^tổ trưởng$/i.test(s.role||'')))).join('')}</div>`+
+  (others.length?`<div class="rsec">Chức vụ khác</div><div class="rlist">${others.map(r=>row('c:'+r,r,'Chức vụ tự đặt',holders(s=>s.role===r))).join('')}</div>`:'')+
+  (gv?`<div style="margin-top:10px"><button class="btn sm" id="rNew">+ Thêm chức vụ khác</button></div>`:'')+
+  (rs.length?`<div class="rsec">Trưởng phòng ký túc xá</div><div class="rlist">${rs.map(r=>row('k:'+r.id,roomName(r.id),'Điểm danh tối, nhắc dọn phòng',r.leader&&M('students')[r.leader]?[{...M('students')[r.leader],id:r.leader}]:[])).join('')}</div>`:'')}
+function rolePick(key,customName){const[kind,val]=[key.slice(0,1),key.slice(2)],n=+cfg().groups||1;
+ const title=kind==='t'?'Tổ trưởng tổ '+val:kind==='k'?'Trưởng phòng '+roomName(val):val;
+ openSheet('Chọn '+title.toLowerCase(),el=>{let all=kind==='t'?false:true;
+  const pool=()=>students().filter(s=>kind==='t'&&!all?+s.group===+val:kind==='k'&&!all?s.room===val:true);
+  el.innerHTML=`<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rpQ" type="search" placeholder="Tìm tên" aria-label="Tìm tên"></div>${kind!=='c'?`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpAll" style="width:18px;min-height:18px"> Hiện cả học sinh ${kind==='t'?'tổ khác':'phòng khác'}</label>`:''}<div class="pick" id="rpList"></div>`;
+  const draw=()=>{const q=fold($('rpQ').value);$('rpList').innerHTML=pool().filter(s=>fold(s.name).includes(q)).map(s=>`<button data-pk="${esc(s.id)}"><span class="av"${s.role?'':' style="background:var(--soft);color:var(--ink)"'}>${esc(initials(s.name))}</span><span class="x">${esc(s.name)}<small>${esc([s.role?'Đang là '+s.role:'','Tổ '+s.group,s.room?roomName(s.room):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<div class="empty">Không có học sinh phù hợp.</div>';
+   $('rpList').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{closeSheet();assignRole(kind,val,b.dataset.pk,customName)})};
+  $('rpQ').oninput=draw;if($('rpAll'))$('rpAll').onchange=e=>{all=e.target.checked;draw()};draw()})}
+function assignRole(kind,val,sid,customName){const S0=M('students'),s=S0[sid];if(!s)return;
+ if(kind==='k'){const r=M('rooms')[val];batch(`${shortName(s.name)} là trưởng ${roomName(val)}`,P=>{P('rooms',val,{...stripCfg(r),leader:sid});if(s.room!==val)setStu(P,{id:sid,...s},{room:val,boarding:true})});return}
+ const role=kind==='t'?'Tổ trưởng':(customName||val);const old=s.role;
+ batch(`${shortName(s.name)} là ${kind==='t'?'tổ trưởng tổ '+val:role}${old&&old.toLowerCase()!==role.toLowerCase()?` (bỏ chức ${old})`:''}`,P=>{
+  Object.entries(S0).forEach(([id,x])=>{if(id===sid)return;if(kind==='t'?(+x.group===+val&&/^tổ trưởng$/i.test(x.role||'')):((x.role||'').toLowerCase()===role.toLowerCase()))setStu(P,{id,...x},{role:''})});
+  setStu(P,{id:sid,...s},{role,...(kind==='t'?{group:+val}:{})})})}
+$('hsRoles').addEventListener('click',e=>{if(!isGV())return;
+ const p=e.target.closest('[data-rp]');if(p){rolePick(p.dataset.rp);return}
+ const c=e.target.closest('[data-rc]');if(c){const key=c.dataset.rc,kind=key[0],val=key.slice(2);
+  if(kind==='k'){const r=M('rooms')[val];batch('Đã bỏ trưởng '+roomName(val),P=>P('rooms',val,{...stripCfg(r),leader:''}));return}
+  batch('Đã bỏ chức vụ',P=>Object.entries(M('students')).forEach(([id,x])=>{if(kind==='t'?(+x.group===+val&&/^tổ trưởng$/i.test(x.role||'')):((x.role||'').toLowerCase()===val.toLowerCase()))setStu(P,{id,...x},{role:''})}));return}
+ if(e.target.id==='rNew')openSheet('Thêm chức vụ khác',el=>{el.innerHTML=`<div><label class="f" for="rnName">Tên chức vụ</label><input id="rnName" placeholder="VD: Cờ đỏ, Thư viện, Phụ trách nề nếp"></div><button class="btn pri wide" id="rnGo">Chọn học sinh</button>`;
+  $('rnGo').onclick=()=>{const nm=$('rnName').value.trim();if(!nm){$('rnName').focus();return}closeSheet();setTimeout(()=>rolePick('c:'+nm,nm),60)};setTimeout(()=>$('rnName').focus(),50)})});
+/* bulk actions (list select mode) */
+$('selBar').addEventListener('click',e=>{const b=e.target.closest('[data-ba]');if(!b)return;const a=b.dataset.ba,ids=[...selSet],S0=M('students');
+ if(a==='clear'){selSet.clear();seatSel=null;renderStudents();return}
+ if(a==='all'){if(selSet.size===students().length)selSet.clear();else students().forEach(s=>selSet.add(s.id));renderStudents();return}
+ if(a==='unseat'){const s=S0[seatSel],sid=seatSel;seatSel=null;batch(`Đã bỏ ${shortName(s.name)} khỏi bàn`,P=>setStu(P,{id:sid,...s},{desk:0}));return}
+ const done=()=>{closeSheet();selSet.clear();selMode=false;renderStudents()};
+ if(a==='group')openSheet(`Chuyển ${ids.length} bạn sang tổ`,el=>{const n=+cfg().groups||1;el.innerHTML=`<div class="chips">${Array.from({length:n},(_,i)=>`<button class="chip" data-g="${i+1}" style="min-height:48px;padding:0 20px">Tổ ${i+1}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{const g=+x.dataset.g;batch(`Đã chuyển ${ids.length} bạn sang Tổ ${g}`,P=>ids.forEach(id=>{const s=S0[id];if(s&&+s.group!==g)setStu(P,{id,...s},{group:g})}));done()})});
+ if(a==='desk')openSheet(`Đặt bàn cho ${ids.length} bạn`,el=>{el.innerHTML=`<div class="seg" id="dkMode" role="radiogroup"><button type="button" role="radio" data-m="seq" aria-checked="true">Xếp liên tiếp</button><button type="button" role="radio" data-m="same" aria-checked="false">Cùng một bàn</button><button type="button" role="radio" data-m="none" aria-checked="false">Bỏ bàn</button></div>
+  <div id="dkBox"><div class="row"><div><label class="f" for="dkFrom">Bắt đầu từ bàn</label><input id="dkFrom" type="number" min="1" value="1" inputmode="numeric"></div><div><label class="f" for="dkPer">Mỗi bàn</label><input id="dkPer" type="number" min="1" max="4" value="${+cfg().perDesk||2}" inputmode="numeric"></div></div></div><button class="btn pri wide" id="dkGo">Áp dụng</button>`;
+  let m='seq';$('dkMode').onclick=ev=>{const x=ev.target.closest('[data-m]');if(!x)return;m=x.dataset.m;$('dkMode').querySelectorAll('button').forEach(y=>y.setAttribute('aria-checked',y===x));$('dkBox').hidden=m==='none';$('dkPer').parentElement.hidden=m!=='seq';$('dkFrom').previousElementSibling.textContent=m==='same'?'Bàn số':'Bắt đầu từ bàn'};
+  $('dkGo').onclick=()=>{const f=Math.max(1,+$('dkFrom').value||1),per=Math.max(1,+$('dkPer').value||2),ord=students().filter(s=>selSet.has(s.id));
+   batch(m==='none'?`Đã bỏ bàn ${ids.length} bạn`:`Đã đặt bàn cho ${ids.length} bạn`,P=>ord.forEach((s,i)=>setStu(P,s,{desk:m==='none'?0:m==='same'?f:f+Math.floor(i/per)})));done()}});
+ if(a==='role')openSheet(`Chức vụ cho ${ids.length} bạn`,el=>{el.innerHTML=`<div><label class="f" for="brRole">Chức vụ</label><input id="brRole" list="roles2" placeholder="VD: Tổ trưởng, Cờ đỏ"><datalist id="roles2">${[...ROLES.map(r=>r[0]),'Tổ trưởng'].map(r=>`<option>${r}</option>`).join('')}</datalist></div><div class="row"><button class="btn pri" id="brGo" style="flex:1 1 auto">Đặt chức vụ</button><button class="btn bad" id="brClr" style="flex:1 1 auto">Bỏ chức vụ</button></div><p class="small mute" style="margin:0">Mẹo: giao các chức vụ chỉ có một người (lớp trưởng, thủ quỹ…) ở tab <b>Chức vụ</b>.</p>`;
+  const go=r=>{batch(r?`Đã đặt chức vụ “${r}”`:'Đã bỏ chức vụ',P=>ids.forEach(id=>{const s=S0[id];if(s&&(s.role||'')!==r)setStu(P,{id,...s},{role:r})}));done()};
+  $('brGo').onclick=()=>{const r=$('brRole').value.trim();if(!r){$('brRole').focus();return}go(r)};$('brClr').onclick=()=>go('')});
+ if(a==='room')openSheet(`Phòng KTX cho ${ids.length} bạn`,el=>{el.innerHTML=`<div class="pick">${rooms().map(r=>`<button data-rm="${esc(r.id)}"><span class="x">${esc(roomName(r.id))}<small>${members(r.id).length}${+r.capacity?'/'+r.capacity:''} chỗ</small></span></button>`).join('')}<button data-rm="_b"><span class="x">Nội trú, chưa xếp phòng</span></button><button data-rm=""><span class="x">Không ở nội trú</span></button></div>`;
+  el.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const v=x.dataset.rm;batch('Đã cập nhật phòng KTX',P=>ids.forEach(id=>{const s=S0[id];if(s)setStu(P,{id,...s},{room:v==='_b'?'':v,boarding:!!v})}));done()})})});
 
 /* ---------- import / export student list ---------- */
 let xlP=null;
