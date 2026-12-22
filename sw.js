@@ -1,6 +1,6 @@
 // Sổ chủ nhiệm — cho phép mở trang khi không có mạng.
 // Khi cập nhật trang, tăng số phiên bản dưới đây (v1 → v2…) để máy học sinh tải bản mới.
-const VERSION = 'scn-v17';
+const VERSION = 'scn-v18';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'vendor/supabase.js'];
 
 self.addEventListener('install', e => {
