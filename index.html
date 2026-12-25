@@ -68,13 +68,14 @@ body.locked .app,body.locked .bnav{display:none}
  <div><h1 id="authTitle">Sổ chủ nhiệm</h1><p class="mute" style="margin:6px 0 0" id="authSub">Đăng nhập để vào lớp của bạn.</p></div>
  <div class="seg" id="authTab" role="group" aria-label="Đăng nhập hoặc tạo tài khoản"><button type="button" data-t="in" aria-pressed="true">Đăng nhập</button><button type="button" data-t="up" aria-pressed="false">Tạo tài khoản</button></div>
  <form id="fAuth" class="grid" style="gap:12px">
-  <div><label class="f" for="auUser" id="auUserL">Tên đăng nhập hoặc email</label><input id="auUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-  <div><label class="f" for="auPass">Mật khẩu</label><input id="auPass" type="password" autocomplete="current-password" required minlength="6"></div>
+  <div><label class="f" for="auUser" id="auUserL">Tên đăng nhập</label><input id="auUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+  <div><label class="f" for="auPass">Mật khẩu</label><div class="pwin"><input id="auPass" type="password" autocomplete="current-password" required minlength="6"><button type="button" class="pweye" id="auEye" aria-label="Hiện mật khẩu">👁</button></div></div>
+  <div id="capBox"><label class="f" for="auCap">Mã xác nhận</label><div class="cap"><canvas id="capCv" width="150" height="48" role="img" aria-label="Mã xác nhận dạng hình — bấm nút bên cạnh để đổi mã khác"></canvas><button type="button" class="btn" id="capRe" aria-label="Đổi mã khác" title="Đổi mã khác">↻</button><input id="auCap" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="5 ký tự" required aria-describedby="capCv"></div></div>
   <p class="small mute" id="auHint" style="margin:0"></p>
   <p class="small" id="auErr" style="margin:0;color:var(--bad)" role="alert"></p>
   <button class="btn pri wide" type="submit" id="auGo">Đăng nhập</button>
  </form>
- <p class="small mute" style="margin:0">Quên mật khẩu? Nhờ giáo viên chủ nhiệm đặt lại trong mục Học sinh.</p>
+ <p class="small mute" style="margin:0" id="auFoot">Tài khoản do giáo viên chủ nhiệm cấp. Quên mật khẩu? Nhờ giáo viên đặt lại.</p>
 </div></div>
 <div class="app">
  <aside>
@@ -518,11 +519,12 @@ body.chatv main{padding-bottom:16px}
    <div class="card gvo"><h3>Cấp tài khoản cho học sinh</h3>
     <ol class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">
      <li>Nhập danh sách lớp trước (mục <b>Học sinh</b> → Tải file danh sách).</li>
-     <li>Gửi đường link trang này cho học sinh. Mỗi em bấm <b>Tạo tài khoản</b>, đặt tên đăng nhập (hoặc dùng email) và mật khẩu.</li>
-     <li>Đăng nhập xong, các em chọn đúng tên mình. Một tên chỉ gắn với một tài khoản.</li>
-     <li>Vào mục <b>Học sinh</b>, lọc “Chờ xác nhận” và bấm <b>Xác nhận</b>. Học sinh chỉ xem và ghi được dữ liệu lớp sau bước này; quyền cán sự đi theo chức vụ trong danh sách.</li>
+     <li>Bấm <b>Tạo tài khoản hàng loạt</b>: web đặt sẵn tên đăng nhập, mật khẩu và gắn với tên từng em.</li>
+     <li><b>In phiếu đăng nhập</b> (hoặc tải Excel) và phát cho học sinh.</li>
+     <li>Học sinh đăng nhập bằng tên đăng nhập, mật khẩu và mã xác nhận; lần đầu bắt buộc đổi mật khẩu.</li>
     </ol>
-    <p class="small mute" style="margin:10px 0 0">Em nào quên mật khẩu: mở tên em đó trong mục Học sinh → <b>Đặt lại mật khẩu</b>. Danh sách lớp, phòng KTX, cài đặt và thông tin riêng chỉ tài khoản giáo viên sửa và xem được — máy chủ chặn mọi tài khoản khác.</p></div>
+    <div class="acts" style="margin-top:12px"><button class="btn pri" id="bulkAccBtn">Tạo tài khoản hàng loạt</button></div>
+    <p class="small mute" style="margin:10px 0 0">Em nào quên mật khẩu: mở tên em đó trong mục Học sinh → <b>Đặt lại mật khẩu</b> (em sẽ phải đổi lại khi đăng nhập). Khi lớp đã có giáo viên, màn hình đăng nhập không còn nút tự tạo tài khoản.</p></div>
    <div class="card" id="yearCard" hidden><h3>Năm học</h3><p class="small" id="yearInfo" style="margin:8px 0 0"></p>
     <div class="acts" style="margin-top:12px"><button class="btn sm" id="yearExp">Tải Excel cả năm học</button><button class="btn sm pri" id="yearNew">Chuyển sang năm học mới…</button></div>
     <div id="archList" style="margin-top:12px"></div></div>
@@ -1300,6 +1302,26 @@ details.sced .ibopt{background:var(--bg)}
 .phme{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:var(--bg);box-shadow:var(--sh1)}
 .phme .e{font-size:34px}.phme small{display:block;font-size:12px;color:var(--mute);font-weight:700}.phme b{display:block;font-size:19px}.phme span{font-size:13px;color:var(--mute)}
 .phme.none{box-shadow:inset 4px 0 0 #F28C28,var(--sh1)}.phme.nop{box-shadow:inset 4px 0 0 var(--ok),var(--sh1)}
+</style>
+<style id="acccss2">
+.cap{display:flex;gap:8px;align-items:center}
+.cap canvas{width:150px;height:48px;border-radius:12px;flex:none;border:1px solid var(--line);background:#FFF6F3}
+.cap .btn{min-height:48px;width:44px;padding:0;justify-content:center;flex:none;font-size:18px}
+.cap input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.2em;font-weight:700}.cap input::placeholder{letter-spacing:normal;text-transform:none;font-weight:500}
+@media(max-width:380px){.cap canvas{width:120px}}
+.pwin{position:relative}.pwin input{padding-right:46px}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;width:36px;height:36px}
+.pwgate{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgb(20 8 12/.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto}
+.pwbox{width:min(460px,100%);background:var(--bg);border-radius:26px;padding:26px 24px;box-shadow:0 30px 80px rgb(0 0 0/.3);display:grid;gap:12px;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.pwav{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;background:var(--grad);box-shadow:0 10px 24px color-mix(in srgb,var(--pri) 30%,transparent)}
+.pwbox h2{margin:0;font-size:21px;letter-spacing:-.02em;line-height:1.3}.pwbox>p{margin:0}
+.pwinfo{display:grid;gap:0;background:var(--soft);border-radius:16px;padding:4px 14px}
+.pwinfo div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}.pwinfo div+div{border-top:1px solid var(--line)}.pwinfo span{color:var(--mute)}.pwinfo b{text-align:right}
+.acl{display:grid;gap:4px;max-height:46vh;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:6px}
+.acall{display:flex;align-items:center;gap:8px;padding:8px;font-size:14px}.acall input{width:auto}
+.acr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:14px}.acr:nth-child(even){background:var(--soft)}
+.acr input[type=checkbox]{width:auto;flex:none}.acr .n{width:22px;color:var(--mute);font-size:12px;flex:none;text-align:right}.acr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.acr .acu{width:150px;flex:none;min-height:36px;padding:4px 10px;font-family:Consolas,monospace}.acr .acp,.acr code{flex:none;font-family:Consolas,monospace;font-size:13px;color:var(--ink);background:var(--bg);border-radius:8px;padding:3px 8px}
+@media(max-width:520px){.acr{flex-wrap:wrap}.acr b{flex-basis:calc(100% - 60px)}.acr .acu{flex:1}}
 </style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -2996,6 +3018,83 @@ function renderPhCard(){const el=$('hPhone');if(!el)return;const bs=boarders(),s
  ${morning?`<p style="margin:0"><b>${unret}</b> máy chưa trả cho học sinh.</p>`:`<div class="phbar"><i style="width:${o.need?Math.round(o.nop.length/o.need*100):100}%"></i></div><p style="margin:8px 0 0"><b>${o.nop.length}/${o.need}</b> bạn đã nộp${o.none.length?` · <b style="color:${late?'var(--bad)':'#C25E00'}">còn ${o.none.length} bạn${late?' (quá '+phTime()+')':''}</b>: ${esc(o.none.slice(0,8).map(s=>shortName(s.name)).join(', '))}${o.none.length>8?'…':''}`:' · ✅ đủ cả'}</p>`}`}
 $('hPhone').addEventListener('click',e=>{const a=e.target.closest('[data-phgo]');if(!a)return;kxTab='phone';phMode=new Date().getHours()<10?'tra':'thu';$('kxDate').value=a.dataset.phgo});
 
+/* ---------- mã xác nhận (captcha) ---------- */
+let capCode='';
+function genCap(){const cv=$('capCv');if(!cv)return;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';capCode=Array.from({length:5},()=>A[Math.floor(Math.random()*A.length)]).join('');
+ const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#FFF1F3');g.addColorStop(1,'#FFF6EA');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){x.strokeStyle=`hsla(${Math.random()*360},60%,55%,.45)`;x.lineWidth=1+Math.random()*1.5;x.beginPath();x.moveTo(Math.random()*W,Math.random()*H);x.bezierCurveTo(Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H);x.stroke()}
+ for(let i=0;i<40;i++){x.fillStyle=`hsla(${Math.random()*360},50%,50%,.35)`;x.fillRect(Math.random()*W,Math.random()*H,2,2)}
+ [...capCode].forEach((c,i)=>{x.save();x.translate(16+i*(W-26)/5,H/2+(Math.random()*8-4));x.rotate((Math.random()-.5)*.6);x.font=`800 ${24+Math.random()*6}px "Be Vietnam Pro",Arial,sans-serif`;x.fillStyle=['#B3001E','#1F1317','#C25E00','#6B0A1E','#0B5D7A'][i%5];x.textBaseline='middle';x.fillText(c,0,0);x.restore()});
+ $('auCap').value=''}
+$('capRe').onclick=()=>{genCap();$('auCap').focus()};
+/* ---------- đổi mật khẩu lần đầu ---------- */
+function pwGate(){if($('pwGate'))return;const g=document.createElement('div');g.id='pwGate';g.className='pwgate';document.body.appendChild(g);
+ const draw=()=>{const s=meStu();g.innerHTML=`<div class="pwbox" role="dialog" aria-modal="true" aria-labelledby="pwgT"><div class="pwav">${s?esc(initials(s.name)):'👋'}</div>
+  <h2 id="pwgT">Chào ${s?esc(last(s.name)):'bạn'}! Đây là lần đầu bạn đăng nhập</h2><p class="mute">Hãy kiểm tra thông tin và <b>đặt mật khẩu mới của riêng bạn</b> để bảo vệ tài khoản.</p>
+  <div class="pwinfo"><div><span>Họ tên</span><b>${s?esc(s.name):'Chưa nhận diện — chọn tên sau bước này'}</b></div><div><span>Tên đăng nhập</span><b>${esc(myLogin||'')}</b></div>${s?`<div><span>Tổ</span><b>${esc(s.group||'—')}</b></div>${s.role?`<div><span>Chức vụ</span><b>${esc(s.role)}</b></div>`:''}${s.room?`<div><span>Phòng KTX</span><b>${esc(roomName(s.room))}</b></div>`:''}`:''}</div>
+  ${s?'':''}<form id="pwgF" class="grid" style="gap:10px"><div><label class="f" for="pwg1">Mật khẩu mới (ít nhất 6 ký tự)</label><div class="pwin"><input id="pwg1" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="pweye" aria-label="Hiện mật khẩu">👁</button></div></div>
+  <div><label class="f" for="pwg2">Nhập lại mật khẩu mới</label><input id="pwg2" type="password" autocomplete="new-password" minlength="6" required></div>
+  <p class="small" id="pwgE" style="margin:0;color:var(--bad)" role="alert"></p><button class="btn pri wide" id="pwgGo">Lưu mật khẩu và vào lớp</button></form>
+  <p class="small mute" style="margin:6px 0 0">Thông tin chưa đúng? Báo ngay cho giáo viên chủ nhiệm.</p></div>`;
+  g.querySelector('.pweye').onclick=()=>{const i=$('pwg1'),t=i.type==='password';i.type=$('pwg2').type=t?'text':'password'};
+  $('pwgF').onsubmit=async e=>{e.preventDefault();const a=$('pwg1').value,b=$('pwg2').value;$('pwgE').textContent='';
+   if(a.length<6){$('pwgE').textContent='Mật khẩu cần ít nhất 6 ký tự.';return}if(a!==b){$('pwgE').textContent='Hai lần nhập chưa giống nhau.';return}
+   if(a.toLowerCase()===String(myLogin||'').toLowerCase()||/^(\d)\1+$/.test(a)||/^(123456|1234567|12345678|654321|abcdef|matkhau|password)$/i.test(a)){$('pwgE').textContent='Mật khẩu quá dễ đoán, hãy chọn mật khẩu khác.';return}
+   if(!navigator.onLine){$('pwgE').textContent='Cần có mạng để đổi mật khẩu.';return}
+   $('pwgGo').disabled=true;try{const{error}=await sb.auth.updateUser({password:a,data:{must_change:false}});if(error)throw error;g.remove();toast('Đã đặt mật khẩu mới 🎉');setTimeout(()=>{if(!meId())autoWho()},300)}
+   catch(err){$('pwgE').textContent=/same|different/i.test(String(err.message))?'Mật khẩu mới phải khác mật khẩu cũ.':'Không đổi được mật khẩu: '+(err.message||'lỗi mạng')}finally{const b2=$('pwgGo');if(b2)b2.disabled=false}}};
+ draw();let had=!!meStu(),n=0;const t=setInterval(()=>{if(!$('pwGate')||++n>10||had){clearInterval(t);return}if(meStu()){had=true;if(!$('pwg1').value)draw()}},600)}
+/* ---------- tự nhận diện tên theo tên đăng nhập ---------- */
+function autoWho(){if(!linked()||meId()||!students().length)return false;const lg=String(myLogin||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/\d+$/,'');if(lg.length<3)return false;
+ const free=students().filter(s=>!s.uid&&!Object.entries(M('links')).some(([u,l])=>u!==myUid&&l&&l.sid===s.id));
+ const key=s=>fold(s.name).replace(/[^a-z0-9]/g,''),hit=free.filter(s=>key(s)===lg||String(s.code||'').toLowerCase().replace(/[^a-z0-9]/g,'')===lg);
+ if(hit.length!==1)return false;const s=hit[0];put('links',myUid,{sid:s.id,login:myLogin});toast(`Đã nhận diện bạn là ${s.name}. Nếu không đúng, bấm vào tên ở góc trên để chọn lại.`,null,7000);return true}
+/* ---------- giáo viên tạo tài khoản hàng loạt ---------- */
+const slugName=n=>fold(n).replace(/[^a-z0-9]/g,'').slice(0,24);
+function makeUsers(list,fmt,prefix){const used=new Set(Object.values(M('links')).map(l=>String(l&&l.login||'').toLowerCase())),out={};
+ list.forEach(s=>{let b=(prefix||'')+(fmt==='code'&&s.code?String(s.code).toLowerCase().replace(/[^a-z0-9._-]/g,''):slugName(s.name));b=b.replace(/[^a-z0-9._-]/g,'').slice(0,26)||'hs';if(b.length<3)b=b+'hs';let u=b,n=1;while(used.has(u)){n++;u=b+n}used.add(u);out[s.id]=u});return out}
+function bulkAccounts(){const dom=String(CFG.USERNAME_DOMAIN||'').trim();if(!dom||/DIEN_/i.test(dom)){openSheet('Tạo tài khoản',el=>{el.innerHTML='<p style="margin:0">Cần điền <b>USERNAME_DOMAIN</b> trong file config.js trước (VD: <code>thpt-nguyendu.edu.vn</code>). Tên miền này chỉ dùng để ghép tên đăng nhập, không cần là email thật.</p>'});return}
+ let fmt='name',pwm='rand',prefix='',common='',edits={},sel=new Set(students().filter(s=>!s.uid).map(s=>s.id)),users={},pws={};
+ const list=()=>students().filter(s=>!s.uid);
+ openSheet('Tạo tài khoản cho học sinh',el=>{const L=list();users={...makeUsers(L,fmt,prefix),...edits};
+  L.forEach(s=>{if(!pws[s.id])pws[s.id]=String(Math.floor(100000+Math.random()*900000))});
+  el.innerHTML=!L.length?'<p style="margin:0">✅ Tất cả học sinh trong danh sách đều đã có tài khoản.</p>':`<p class="small mute" style="margin:0 0 12px">Tài khoản được gắn sẵn với tên từng em — học sinh chỉ cần đăng nhập, không phải tự đăng ký hay chờ xác nhận. Lần đầu đăng nhập, các em bắt buộc đổi mật khẩu.</p>
+  <div class="row"><div><span class="f">Tên đăng nhập</span><div class="chips" id="acF"><button type="button" class="chip" data-f="name" aria-pressed="${fmt==='name'}">Họ tên viết liền không dấu</button><button type="button" class="chip" data-f="code" aria-pressed="${fmt==='code'}">Mã học sinh</button></div></div>
+   <div><label class="f" for="acP">Tiền tố (không bắt buộc)</label><input id="acP" value="${esc(prefix)}" maxlength="8" placeholder="VD: 10a3." autocapitalize="none"></div></div>
+  <div class="row" style="margin-top:10px"><div><span class="f">Mật khẩu ban đầu</span><div class="chips" id="acM"><button type="button" class="chip" data-m="rand" aria-pressed="${pwm==='rand'}">Ngẫu nhiên 6 số mỗi em</button><button type="button" class="chip" data-m="same" aria-pressed="${pwm==='same'}">Một mật khẩu chung</button></div></div>
+   <div ${pwm==='same'?'':'hidden'}><label class="f" for="acC">Mật khẩu chung</label><input id="acC" value="${esc(common)}" minlength="6" placeholder="Ít nhất 6 ký tự"></div></div>
+  <div class="acl"><label class="acall"><input type="checkbox" id="acAll"${sel.size===L.length?' checked':''}> <b>Chọn tất cả (${L.length} em chưa có tài khoản)</b></label>
+   ${L.map((s,i)=>`<div class="acr"><input type="checkbox" data-s="${esc(s.id)}"${sel.has(s.id)?' checked':''} aria-label="Chọn ${esc(s.name)}"><span class="n">${i+1}</span><b>${esc(s.name)}</b><input class="acu" data-u="${esc(s.id)}" value="${esc(users[s.id])}" maxlength="28" autocapitalize="none" aria-label="Tên đăng nhập của ${esc(s.name)}"><span class="acp">${pwm==='same'?'(chung)':esc(pws[s.id])}</span></div>`).join('')}</div>
+  <p class="small" id="acE" style="margin:8px 0 0;color:var(--bad)"></p>
+  <button class="btn pri wide" id="acGo">Tạo ${sel.size} tài khoản</button>`;
+  if(!L.length)return;
+  const re=()=>sheetFn&&sheetFn(el);
+  $('acF').onclick=e=>{const b=e.target.closest('[data-f]');if(b){fmt=b.dataset.f;edits={};re()}};
+  $('acM').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pwm=b.dataset.m;re()}};
+  $('acP').onchange=e=>{prefix=e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g,'');edits={};re()};
+  if($('acC'))$('acC').oninput=e=>common=e.target.value;
+  $('acAll').onchange=e=>{sel=e.target.checked?new Set(L.map(s=>s.id)):new Set();re()};
+  el.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.s):sel.delete(c.dataset.s);$('acGo').textContent=`Tạo ${sel.size} tài khoản`});
+  el.querySelectorAll('[data-u]').forEach(i=>i.oninput=()=>{i.value=i.value.toLowerCase().replace(/[^a-z0-9._-]/g,'');users[i.dataset.u]=edits[i.dataset.u]=i.value});
+  $('acGo').onclick=async()=>{const ids=L.filter(s=>sel.has(s.id)).map(s=>s.id);if(!ids.length){$('acE').textContent='Chưa chọn em nào.';return}
+   if(pwm==='same'&&common.length<6){$('acE').textContent='Mật khẩu chung cần ít nhất 6 ký tự.';return}
+   const bad=ids.filter(id=>!/^[a-z0-9._-]{3,28}$/.test(users[id]||''));if(bad.length){$('acE').textContent='Tên đăng nhập cần 3–28 ký tự (chữ không dấu, số, dấu chấm): '+bad.map(id=>M('students')[id].name).join(', ');return}
+   if(!navigator.onLine){$('acE').textContent='Cần có mạng để tạo tài khoản.';return}
+   $('acGo').disabled=true;$('acGo').textContent='Đang tạo…';
+   const{data,error}=await sb.rpc('create_accounts',{items:ids.map(id=>({sid:id,username:users[id],password:pwm==='same'?common:pws[id]})),domain:dom.toLowerCase()});
+   if(error){$('acE').textContent=/function|does not exist|schema cache/i.test(error.message)?'Máy chủ chưa có chức năng này — hãy chạy lại file schema.sql mới trong Supabase.':'Không tạo được: '+error.message;$('acGo').disabled=false;$('acGo').textContent=`Tạo ${ids.length} tài khoản`;return}
+   try{await db.resync()}catch{}renderAll();accResult(data||[])}})}
+function accResult(rs){const ok=rs.filter(r=>r.username),bad=rs.filter(r=>r.error),nm=id=>M('students')[id]?.name||id,url=location.origin+location.pathname;
+ openSheet('Đã tạo tài khoản',el=>{el.innerHTML=`<div class="warn" style="margin:0 0 12px"><b>Hãy tải hoặc in danh sách ngay.</b> Mật khẩu ban đầu không được lưu lại; nếu mất, bạn đặt lại mật khẩu cho từng em trong mục Học sinh.</div>
+  <p style="margin:0 0 10px">✅ Tạo được <b>${ok.length}</b> tài khoản${bad.length?` · ⚠️ ${bad.length} em chưa tạo được`:''}.</p>
+  <div class="acts" style="margin-bottom:12px"><button class="btn pri" id="arPrint">🖨️ In phiếu đăng nhập</button><button class="btn" id="arXls">Tải danh sách Excel</button></div>
+  <div class="acl">${ok.map((r,i)=>`<div class="acr"><span class="n">${i+1}</span><b>${esc(nm(r.sid))}</b><code>${esc(r.username)}</code><code>${esc(r.password)}</code></div>`).join('')}
+  ${bad.map(r=>`<div class="acr"><span class="n">!</span><b>${esc(nm(r.sid))}</b><span style="color:var(--bad)">${esc(r.error)}</span></div>`).join('')}</div>`;
+  $('arXls').onclick=()=>saveBook('Tai khoan hoc sinh '+(cfg().className||''),[{name:'Tài khoản',aoa:[['STT','Họ tên','Tên đăng nhập','Mật khẩu ban đầu','Địa chỉ web'],...ok.map((r,i)=>[i+1,nm(r.sid),r.username,r.password,url])],w:[5,28,20,16,40]}]);
+  $('arPrint').onclick=()=>{const w=open('','_blank');if(!w){toast('Trình duyệt đã chặn cửa sổ in — hãy cho phép cửa sổ bật lên.');return}
+   w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu đăng nhập ${esc(cfg().className||'')}</title><style>body{font-family:Arial,sans-serif;margin:12mm;color:#1F1317}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.c{border:1.5px dashed #bbb;border-radius:8px;padding:5mm 6mm;break-inside:avoid}.c h3{margin:0 0 2mm;font-size:15px;color:#C8102E}.c p{margin:1.5mm 0;font-size:13px}.c b{font-family:Consolas,monospace;font-size:15px}.s{font-size:11px;color:#666}@media print{body{margin:8mm}}</style></head><body><div class="g">${ok.map(r=>`<div class="c"><h3>${esc(nm(r.sid))}</h3><p>Lớp: ${esc(cfg().className||'')}</p><p>Web: ${esc(url)}</p><p>Tên đăng nhập: <b>${esc(r.username)}</b></p><p>Mật khẩu: <b>${esc(r.password)}</b></p><p class="s">Lần đầu đăng nhập, em sẽ được yêu cầu đặt mật khẩu mới. Giữ phiếu này cẩn thận.</p></div>`).join('')}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}})}
+
+$('bulkAccBtn').onclick=bulkAccounts;
 /* ---------- boot ---------- */
 $('aDate').value=ymd(new Date());aSes=new Date().getHours()>=12?'c':'s';
 route();
@@ -3044,24 +3143,31 @@ function makeDb(sb,init){
 const toEmail=u=>{u=String(u).trim().toLowerCase();return u.includes('@')?u:(CFG.USERNAME_DOMAIN?u+'@'+CFG.USERNAME_DOMAIN:'')};
 const loginOf=email=>{const e=String(email||'');return CFG.USERNAME_DOMAIN&&e.endsWith('@'+CFG.USERNAME_DOMAIN)?e.slice(0,-(CFG.USERNAME_DOMAIN.length+1)):e};
 let authMode='in';
-function showAuth(msg){document.body.classList.add('locked');$('auth').hidden=false;$('authTitle').textContent=CFG.CLASS_NAME||'Sổ chủ nhiệm';if(msg)$('auErr').textContent=msg;drawAuth()}
-function drawAuth(){const up=authMode==='up';$('authTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===authMode));
+let hasTeacher=null;
+function showAuth(msg){document.body.classList.add('locked');$('auth').hidden=false;$('authTitle').textContent=CFG.CLASS_NAME||'Sổ chủ nhiệm';if(msg)$('auErr').textContent=msg;drawAuth();genCap();
+ if(hasTeacher===null&&sb&&navigator.onLine)sb.rpc('teacher_exists').then(({data,error})=>{hasTeacher=error?false:!!data;drawAuth()}).catch(()=>{hasTeacher=false;drawAuth()})}
+function drawAuth(){const noUp=hasTeacher&&location.hash!=='#dang-ky';if(noUp)authMode='in';const up=authMode==='up';$('authTab').hidden=!!noUp;$('authSub').textContent=noUp?'Đăng nhập bằng tài khoản giáo viên chủ nhiệm cấp cho bạn.':up?'Tạo tài khoản đầu tiên cho giáo viên chủ nhiệm.':'Đăng nhập để vào lớp của bạn.';$('authTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===authMode));
  $('auGo').textContent=up?'Tạo tài khoản':'Đăng nhập';$('auPass').autocomplete=up?'new-password':'current-password';
- $('auUserL').textContent=CFG.USERNAME_DOMAIN?(up?'Tên đăng nhập (hoặc email của bạn)':'Tên đăng nhập hoặc email'):'Email';
+ $('auUserL').textContent=CFG.USERNAME_DOMAIN?(up?'Tên đăng nhập (hoặc email của bạn)':'Tên đăng nhập'):'Email';
  $('auHint').textContent=up?(CFG.USERNAME_DOMAIN?'Tên đăng nhập viết liền, không dấu, 3–30 ký tự (chữ, số, dấu chấm), VD: an.nguyen. ':'')+'Mật khẩu ít nhất 6 ký tự. Tạo xong, bạn chọn tên của mình trong lớp và chờ giáo viên xác nhận.':''}
 $('auX').onclick=()=>{$('auth').hidden=true};
 $('authTab').onclick=e=>{const b=e.target.closest('[data-t]');if(b){authMode=b.dataset.t;$('auErr').textContent='';drawAuth()}};
+addEventListener('hashchange',()=>{if(!$('auth').hidden)drawAuth()});
+$('auEye').onclick=()=>{const i=$('auPass');i.type=i.type==='password'?'text':'password'};
+let auFails=0;
 $('fAuth').onsubmit=async e=>{e.preventDefault();const raw=$('auUser').value.trim(),pw=$('auPass').value;$('auErr').textContent='';
+ if($('auCap').value.trim().toUpperCase()!==capCode){$('auErr').textContent='Mã xác nhận chưa đúng — hãy nhập lại mã mới.';genCap();$('auCap').focus();return}
+ if(auFails>=3){const w=Math.min(30,5*(auFails-2));$('auGo').disabled=true;$('auErr').textContent=`Sai nhiều lần — thử lại sau ${w} giây.`;await new Promise(r=>setTimeout(r,w*1000));$('auErr').textContent=''}
  if(!raw.includes('@')&&!/^[a-z0-9._-]{3,30}$/i.test(raw)){$('auErr').textContent=CFG.USERNAME_DOMAIN?'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới, 3–30 ký tự.':'Hãy nhập email.';return}
  const email=toEmail(raw);if(!email){$('auErr').textContent='Hãy nhập email.';return}
  if(!navigator.onLine){$('auErr').textContent='Cần có mạng để đăng nhập lần đầu.';return}
  $('auGo').disabled=true;
  try{const r=authMode==='up'?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
-  if(r.error)throw r.error;
+  if(r.error){auFails++;throw r.error}
   if(authMode==='up'&&!r.data.session){$('auErr').textContent=raw.includes('@')?'Đã tạo tài khoản — mở email để xác nhận rồi đăng nhập.':'Máy chủ đang bật “Confirm email”. Giáo viên cần tắt mục này trong Supabase (xem hướng dẫn).';return}
   location.reload()}
  catch(err){const m=String(err?.message||'');$('auErr').textContent=/invalid login/i.test(m)?'Sai tên đăng nhập hoặc mật khẩu.':/already registered|already been registered|exists/i.test(m)?'Tên đăng nhập hoặc email này đã có người dùng.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Mật khẩu quá ngắn hoặc quá dễ đoán.':/email.*invalid|invalid.*email/i.test(m)?'Máy chủ không chấp nhận địa chỉ này. Hãy dùng email thật, hoặc nhờ giáo viên sửa USERNAME_DOMAIN trong config.js.':/fetch|network/i.test(m)?'Không kết nối được máy chủ.':'Lỗi: '+m}
- finally{$('auGo').disabled=false}};
+ finally{$('auGo').disabled=false;genCap()}};
 $('outBtn').onclick=()=>openSheet('Đăng xuất?',el=>{el.innerHTML=`<p style="margin:0">${outbox.length?`<b>Còn ${outbox.length} thay đổi chưa gửi lên máy chủ.</b> Nếu đăng xuất bây giờ, các thay đổi này sẽ mất. `:''}Dữ liệu lưu tạm trên máy này sẽ được xóa.</p><button class="btn pri wide" id="outGo">Đăng xuất</button>`;
  $('outGo').onclick=async()=>{try{await sb.auth.signOut()}catch{}['snc-mirror','snc-outbox','snc-me','snc-user','snc-owner','snc-seen','snc-rm'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});await idb('del','mirror',null,'kv');location.reload()}});
 $('pwBtn').onclick=()=>openSheet('Đổi mật khẩu',el=>{el.innerHTML=`<div><label class="f" for="npw">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="npw" type="password" autocomplete="new-password" minlength="6"></div><p class="small" id="npwErr" style="margin:0;color:var(--bad)"></p><button class="btn pri wide" id="npwGo">Lưu mật khẩu</button>`;
@@ -3083,7 +3189,7 @@ async function startApp(u,online){
  ready=true;if(teacher&&!ls.get('snc-me',''))ls.set('snc-me','gv');if(!teacher&&ls.get('snc-me','')==='gv')ls.set('snc-me','');
  document.body.classList.remove('locked');$('auth').hidden=true;renderAll();
  if(online&&!teacher)sb.rpc('teacher_exists').then(({data,error})=>{if(!error&&data===false){noTeacher=true;renderAll()}});
- let asked=false;const askWho=()=>{if(!asked&&!meId()&&students().length){asked=true;openWho()}};
+ let asked=false;const askWho=()=>{if(!asked&&!meId()&&students().length){asked=true;if($('pwGate'))return;if(!autoWho())openWho()}};
  const timer=setTimeout(()=>{if(!live){netBad=true;status();askWho()}},10000);
  for(const col of COLS){if(col==='private'&&!teacher)continue;
   db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>m[x.id]=x.data());S[col]=m;
@@ -3102,9 +3208,9 @@ async function startApp(u,online){
   showAuth();return}
  let tch=lastU&&lastU.id===session.user.id?lastU.teacher:false;
  if(navigator.onLine){try{const{data,error}=await sb.from('teachers').select('user_id').eq('user_id',session.user.id).maybeSingle();if(!error)tch=!!data}catch{}}
- const u={id:session.user.id,login:loginOf(session.user.email),teacher:tch};ls.set('snc-user',u);
+ const u={id:session.user.id,login:loginOf(session.user.email),teacher:tch};ls.set('snc-user',u);const mustPw=!!(session.user.user_metadata&&session.user.user_metadata.must_change)&&!tch;
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&navigator.onLine)location.reload()});
- startApp(u,navigator.onLine);
+ startApp(u,navigator.onLine);if(mustPw&&navigator.onLine)setTimeout(pwGate,400);
 })();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
