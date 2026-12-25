@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lớp chủ nhiệm</title>
+<title>Sổ chủ nhiệm</title>
 <meta name="theme-color" content="#F3052C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -2577,7 +2577,7 @@ function countUp(el){el.querySelectorAll('[data-n]').forEach(s=>{const n=+s.data
 function revealIn(root){const els=root.querySelectorAll('.rv:not(.on)');if(!('IntersectionObserver' in window)){els.forEach(e=>{e.classList.add('on');countUp(e)});return}
  rvObs=rvObs||new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');countUp(x.target);rvObs.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>rvObs.observe(e))}
 function lpClick(e){const b=e.target.closest('[data-lp]');if(!b)return;const a=b.dataset.lp;
- if(a==='login'){document.body.classList.add('lpmode');$('auth').hidden=false;authMode='in';drawAuth();setTimeout(()=>$('auUser').focus(),50)}
+ if(a==='login'){document.body.classList.add('lpmode');$('auth').hidden=false;authMode='in';drawAuth();checkTeacher();setTimeout(()=>$('auUser').focus(),50)}
  else if(a==='go'){const t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='edit')editShowcase();
  else if(a==='copy'){const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Đã sao chép đường dẫn trang lớp')).catch(()=>toast(u,null,6000))}}
@@ -3035,13 +3035,14 @@ function renderPhCard(){const el=$('hPhone');if(!el)return;const bs=boarders(),s
 $('hPhone').addEventListener('click',e=>{const a=e.target.closest('[data-phgo]');if(!a)return;kxTab='phone';phMode=new Date().getHours()<10?'tra':'thu';$('kxDate').value=a.dataset.phgo});
 
 /* ---------- mã xác nhận (captcha) ---------- */
-let capCode='';
-function genCap(){const cv=$('capCv');if(!cv)return;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';capCode=Array.from({length:5},()=>A[Math.floor(Math.random()*A.length)]).join('');
+var capCode='';
+function genCap(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';capCode=Array.from({length:5},()=>A[Math.floor(Math.random()*A.length)]).join('');drawCap();if($('auCap'))$('auCap').value=''}
+function drawCap(){const cv=$('capCv');if(!cv||!capCode)return;
  const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#FFF1F3');g.addColorStop(1,'#FFF6EA');x.fillStyle=g;x.fillRect(0,0,W,H);
  for(let i=0;i<5;i++){x.strokeStyle=`hsla(${Math.random()*360},60%,55%,.45)`;x.lineWidth=1+Math.random()*1.5;x.beginPath();x.moveTo(Math.random()*W,Math.random()*H);x.bezierCurveTo(Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H);x.stroke()}
  for(let i=0;i<40;i++){x.fillStyle=`hsla(${Math.random()*360},50%,50%,.35)`;x.fillRect(Math.random()*W,Math.random()*H,2,2)}
- [...capCode].forEach((c,i)=>{x.save();x.translate(16+i*(W-26)/5,H/2+(Math.random()*8-4));x.rotate((Math.random()-.5)*.6);x.font=`800 ${24+Math.random()*6}px "Be Vietnam Pro",Arial,sans-serif`;x.fillStyle=['#B3001E','#1F1317','#C25E00','#6B0A1E','#0B5D7A'][i%5];x.textBaseline='middle';x.fillText(c,0,0);x.restore()});
- $('auCap').value=''}
+ [...capCode].forEach((c,i)=>{x.save();x.translate(16+i*(W-26)/5,H/2+(Math.random()*8-4));x.rotate((Math.random()-.5)*.6);x.font=`800 ${24+Math.random()*6}px "Be Vietnam Pro",Arial,sans-serif`;x.fillStyle=['#B3001E','#1F1317','#C25E00','#6B0A1E','#0B5D7A'][i%5];x.textBaseline='middle';x.fillText(c,0,0);x.restore()})}
+try{document.fonts&&document.fonts.ready.then(()=>drawCap())}catch{}
 $('capRe').onclick=()=>{genCap();$('auCap').focus()};
 /* ---------- đổi mật khẩu lần đầu ---------- */
 function pwGate(){if($('pwGate'))return;const g=document.createElement('div');g.id='pwGate';g.className='pwgate';document.body.appendChild(g);
@@ -3206,8 +3207,9 @@ const loginOf=email=>{const e=String(email||'');return CFG.USERNAME_DOMAIN&&e.en
 let authMode='in';
 let hasTeacher=null;
 function showAuth(msg){document.body.classList.add('locked');$('auth').hidden=false;$('authTitle').textContent=CFG.CLASS_NAME||'Sổ chủ nhiệm';if(msg)$('auErr').textContent=msg;drawAuth();genCap();
- if(hasTeacher===null&&sb&&navigator.onLine)sb.rpc('teacher_exists').then(({data,error})=>{hasTeacher=error?false:!!data;drawAuth()}).catch(()=>{hasTeacher=false;drawAuth()})}
-function drawAuth(){const noUp=hasTeacher&&location.hash!=='#dang-ky';if(noUp)authMode='in';const up=authMode==='up';$('authTab').hidden=!!noUp;$('authSub').textContent=noUp?'Đăng nhập bằng tài khoản giáo viên chủ nhiệm cấp cho bạn.':up?'Tạo tài khoản đầu tiên cho giáo viên chủ nhiệm.':'Đăng nhập để vào lớp của bạn.';$('authTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===authMode));
+ checkTeacher()}
+function checkTeacher(){if(hasTeacher===null&&sb&&navigator.onLine)sb.rpc('teacher_exists').then(({data,error})=>{hasTeacher=error?false:!!data;drawAuth()}).catch(()=>{hasTeacher=false;drawAuth()})}
+function drawAuth(){if(!capCode)genCap();else drawCap();const noUp=hasTeacher&&location.hash!=='#dang-ky';if(noUp)authMode='in';const up=authMode==='up';$('authTab').hidden=!!noUp;$('authSub').textContent=noUp?'Đăng nhập bằng tài khoản giáo viên chủ nhiệm cấp cho bạn.':up?'Tạo tài khoản đầu tiên cho giáo viên chủ nhiệm.':'Đăng nhập để vào lớp của bạn.';$('authTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===authMode));
  $('auGo').textContent=up?'Tạo tài khoản':'Đăng nhập';$('auPass').autocomplete=up?'new-password':'current-password';
  $('auUserL').textContent=CFG.USERNAME_DOMAIN?(up?'Tên đăng nhập (hoặc email của bạn)':'Tên đăng nhập'):'Email';
  $('auHint').textContent=up?(CFG.USERNAME_DOMAIN?'Tên đăng nhập viết liền, không dấu, 3–30 ký tự (chữ, số, dấu chấm), VD: an.nguyen. ':'')+'Mật khẩu ít nhất 6 ký tự. Tạo xong, bạn chọn tên của mình trong lớp và chờ giáo viên xác nhận.':''}
