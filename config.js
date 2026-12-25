@@ -20,5 +20,5 @@ window.SCN_CONFIG = {
   // Không có email nào được gửi đi (vì đã tắt "Confirm email").
   // Nên dùng tên miền của trường (VD: "thptabc.edu.vn"). Để "" nếu muốn
   // học sinh bắt buộc dùng email thật.
-  USERNAME_DOMAIN: "DIEN_TEN_MIEN_TRUONG.edu.vn"
+ USERNAME_DOMAIN: "ntmuongnhe.edu.vn","
 };
