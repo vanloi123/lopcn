@@ -516,6 +516,7 @@ body.chatv main{padding-bottom:16px}
   </div>
   <div class="grid">
    <div class="card" id="lpCard" hidden></div>
+   <div class="card gvo" id="lgCard"><h3>Lịch sử đăng nhập</h3><p class="small mute" style="margin:6px 0 12px">Xem học sinh nào đã vào web, vào lúc nào, bằng thiết bị gì; em nào chưa từng đăng nhập.</p><button class="btn" id="lgBtn">Xem lịch sử đăng nhập</button></div>
    <div class="card gvo"><h3>Cấp tài khoản cho học sinh</h3>
     <ol class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">
      <li>Nhập danh sách lớp trước (mục <b>Học sinh</b> → Tải file danh sách).</li>
@@ -1322,6 +1323,21 @@ details.sced .ibopt{background:var(--bg)}
 .acr input[type=checkbox]{width:auto;flex:none}.acr .n{width:22px;color:var(--mute);font-size:12px;flex:none;text-align:right}.acr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .acr .acu{width:150px;flex:none;min-height:36px;padding:4px 10px;font-family:Consolas,monospace}.acr .acp,.acr code{flex:none;font-family:Consolas,monospace;font-size:13px;color:var(--ink);background:var(--bg);border-radius:8px;padding:3px 8px}
 @media(max-width:520px){.acr{flex-wrap:wrap}.acr b{flex-basis:calc(100% - 60px)}.acr .acu{flex:1}}
+</style>
+<style id="lgcss">
+.lgk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lgk div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.lgk b{display:block;font-size:22px;font-weight:800;line-height:1.1}.lgk small{font-size:13px;color:var(--mute)}.lgk span{font-size:12px;color:var(--mute)}
+.lgk .w{background:color-mix(in srgb,#F28C28 13%,var(--bg))}.lgk .w b{color:#C25E00}
+@media(max-width:520px){.lgk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lgseg{display:flex}.lgseg button{flex:1}
+.lgl{display:grid;gap:2px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px}
+.lgr,.lge{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;font:inherit;color:var(--ink);text-align:left}
+.lgr{cursor:pointer}.lgr:hover:not(:disabled){background:var(--soft)}.lgr:disabled{cursor:default;opacity:.8}
+.lgr .av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.lgr .x,.lge .x{flex:1;min-width:0}.lgr b,.lge b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgr .x small,.lge .x small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgt{flex:none;text-align:right}.lgt b{display:block;font-size:12.5px}.lgt small{font-size:11.5px;color:var(--mute)}.lgt.on b{color:var(--ok)}
+.lgd{position:sticky;top:-4px;background:var(--bg);font-size:12px;font-weight:800;color:var(--mute);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+.lge .ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--soft);font-size:15px}.lge .tm{flex:none;font-size:12.5px;font-weight:700;color:var(--mute)}
 </style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -2484,7 +2500,7 @@ $('hAlert').addEventListener('click',e=>{const b=e.target.closest('[data-al]');i
 $('todo').onclick=e=>{const b=e.target.closest('[data-todo]');if(b)todoFns[+b.dataset.todo]?.()};
 
 function renderAll(){
- migSes();stuMode();renderToday();renderBoard();renderBday();renderCd();renderPhCard();renderWkCard();renderMoments();renderShowcase();renderInbox();renderWeek();renderTasks();renderAtt();renderFunds();renderPoints();renderChat();renderStudents();renderKtx();renderCfg();renderYear();renderRoleBar();renderNav();renderSideFoot();status();
+ migSes();stuMode();renderLgCard();renderToday();renderBoard();renderBday();renderCd();renderPhCard();renderWkCard();renderMoments();renderShowcase();renderInbox();renderWeek();renderTasks();renderAtt();renderFunds();renderPoints();renderChat();renderStudents();renderKtx();renderCfg();renderYear();renderRoleBar();renderNav();renderSideFoot();status();
  if(sheetFn&&$('sheet').open&&!$('sheet').contains(document.activeElement?.closest('input,textarea,select'))&&$('shT').textContent==='Chi tiết nhiệm vụ')sheetFn($('shB'));
 }
 
@@ -3041,7 +3057,7 @@ function pwGate(){if($('pwGate'))return;const g=document.createElement('div');g.
    if(a.length<6){$('pwgE').textContent='Mật khẩu cần ít nhất 6 ký tự.';return}if(a!==b){$('pwgE').textContent='Hai lần nhập chưa giống nhau.';return}
    if(a.toLowerCase()===String(myLogin||'').toLowerCase()||/^(\d)\1+$/.test(a)||/^(123456|1234567|12345678|654321|abcdef|matkhau|password)$/i.test(a)){$('pwgE').textContent='Mật khẩu quá dễ đoán, hãy chọn mật khẩu khác.';return}
    if(!navigator.onLine){$('pwgE').textContent='Cần có mạng để đổi mật khẩu.';return}
-   $('pwgGo').disabled=true;try{const{error}=await sb.auth.updateUser({password:a,data:{must_change:false}});if(error)throw error;g.remove();toast('Đã đặt mật khẩu mới 🎉');setTimeout(()=>{if(!meId())autoWho()},300)}
+   $('pwgGo').disabled=true;try{const{error}=await sb.auth.updateUser({password:a,data:{must_change:false}});if(error)throw error;logIn('pwchange');g.remove();toast('Đã đặt mật khẩu mới 🎉');setTimeout(()=>{if(!meId())autoWho()},300)}
    catch(err){$('pwgE').textContent=/same|different/i.test(String(err.message))?'Mật khẩu mới phải khác mật khẩu cũ.':'Không đổi được mật khẩu: '+(err.message||'lỗi mạng')}finally{const b2=$('pwgGo');if(b2)b2.disabled=false}}};
  draw();let had=!!meStu(),n=0;const t=setInterval(()=>{if(!$('pwGate')||++n>10||had){clearInterval(t);return}if(meStu()){had=true;if(!$('pwg1').value)draw()}},600)}
 /* ---------- tự nhận diện tên theo tên đăng nhập ---------- */
@@ -3095,6 +3111,51 @@ function accResult(rs){const ok=rs.filter(r=>r.username),bad=rs.filter(r=>r.erro
    w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu đăng nhập ${esc(cfg().className||'')}</title><style>body{font-family:Arial,sans-serif;margin:12mm;color:#1F1317}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.c{border:1.5px dashed #bbb;border-radius:8px;padding:5mm 6mm;break-inside:avoid}.c h3{margin:0 0 2mm;font-size:15px;color:#C8102E}.c p{margin:1.5mm 0;font-size:13px}.c b{font-family:Consolas,monospace;font-size:15px}.s{font-size:11px;color:#666}@media print{body{margin:8mm}}</style></head><body><div class="g">${ok.map(r=>`<div class="c"><h3>${esc(nm(r.sid))}</h3><p>Lớp: ${esc(cfg().className||'')}</p><p>Web: ${esc(url)}</p><p>Tên đăng nhập: <b>${esc(r.username)}</b></p><p>Mật khẩu: <b>${esc(r.password)}</b></p><p class="s">Lần đầu đăng nhập, em sẽ được yêu cầu đặt mật khẩu mới. Giữ phiếu này cẩn thận.</p></div>`).join('')}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}})}
 
 $('bulkAccBtn').onclick=bulkAccounts;
+/* ---------- lịch sử đăng nhập ---------- */
+function devName(){const u=navigator.userAgent||'',m=/iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u))?'Máy tính bảng':/Mobi|iPhone|Android/i.test(u)?'Điện thoại':'Máy tính';
+ const os=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac OS X/i.test(u)?'macOS':/CrOS/i.test(u)?'ChromeOS':/Linux/i.test(u)?'Linux':'';
+ const br=/Zalo/i.test(u)?'Zalo':/FBAN|FBAV|FB_IAB/i.test(u)?'Facebook':/coc_coc/i.test(u)?'Cốc Cốc':/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox|FxiOS/i.test(u)?'Firefox':/CriOS|Chrome/i.test(u)?'Chrome':/Safari/i.test(u)?'Safari':'';
+ const app=matchMedia&&matchMedia('(display-mode: standalone)').matches?'Ứng dụng':'';return[m,os,app||br].filter(Boolean).join(' · ').slice(0,80)}
+function logIn(kind){try{if(!sb||!navigator.onLine)return Promise.resolve();return sb.from('login_log').insert({kind,device:devName()}).then(()=>{},()=>{})}catch{return Promise.resolve()}}
+function logOpen(uidv){const k='snc-open-'+uidv,t=ymd(new Date());if(ls.get(k,'')===t)return;ls.set(k,t);logIn('open')}
+const LG_K={login:['🔑','Đăng nhập'],open:['📱','Mở web'],logout:['🚪','Đăng xuất'],pwchange:['🔒','Đổi mật khẩu']};
+let lgData=null,lgTab='hs',lgF='all',lgWho='';
+const lgName=(uidv,ov)=>{if(uidv===myUid&&isGV())return'GVCN (bạn)';const s=students().find(x=>x.uid===uidv);if(s)return s.name;const l=M('links')[uidv];if(l&&M('students')[l.sid])return M('students')[l.sid].name+' (chưa xác nhận)';const o=ov&&ov.find(x=>x.uid===uidv);return o?o.login:'Tài khoản khác'};
+const agoL=ts=>{if(!ts)return'';const s=(Date.now()-new Date(ts))/1000;return s<60?'vừa xong':s<3600?Math.floor(s/60)+' phút trước':s<86400?Math.floor(s/3600)+' giờ trước':s<86400*30?Math.floor(s/86400)+' ngày trước':new Date(ts).toLocaleDateString('vi-VN')};
+const tFull=ts=>{const d=new Date(ts);return`${pad(d.getHours())}:${pad(d.getMinutes())} · ${DOW[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
+async function loadLogins(){const since=new Date(Date.now()-30*864e5).toISOString();
+ const[a,b]=await Promise.all([sb.from('login_log').select('uid,at,kind,device').gte('at',since).order('at',{ascending:false}).limit(3000),sb.rpc('login_overview')]);
+ if(a.error)throw a.error;lgData={logs:a.data||[],ov:b.error?[]:(b.data||[]),at:Date.now()};return lgData}
+function openLogins(){openSheet('Lịch sử đăng nhập',async el=>{
+ if(!navigator.onLine){el.innerHTML='<p style="margin:0">Cần có mạng để xem lịch sử đăng nhập.</p>';return}
+ if(!lgData||Date.now()-lgData.at>60e3){el.innerHTML='<p class="mute" style="margin:0">Đang tải…</p>';try{await loadLogins()}catch(e){el.innerHTML=`<p style="margin:0">${/login_log|relation|schema cache|does not exist/i.test(e.message||'')?'Máy chủ chưa có chức năng này — hãy chạy lại file <b>schema.sql</b> mới trong Supabase.':'Không tải được: '+esc(e.message||'lỗi mạng')}</p>`;return}}
+ drawLogins(el)})}
+function drawLogins(el){const{logs,ov}=lgData,t0=new Date();t0.setHours(0,0,0,0);const d7=Date.now()-7*864e5;
+ const byU={};logs.forEach(l=>{(byU[l.uid]=byU[l.uid]||[]).push(l)});
+ const rows=students().map(s=>{const L=s.uid?byU[s.uid]||[]:[],o=s.uid?ov.find(x=>x.uid===s.uid):null,last=[L[0]&&L[0].at,o&&o.last_sign_in_at].filter(Boolean).sort().pop()||null,days=new Set(L.filter(x=>new Date(x.at)>d7).map(x=>ymd(new Date(x.at)))).size;
+  return{s,last,days,dev:L[0]&&L[0].device||'',today:last&&new Date(last)>=t0,never:!!s.uid&&!last,noAcc:!s.uid,login:(M('links')[s.uid]||{}).login||(o&&o.login)||''}});
+ const nToday=rows.filter(r=>r.today).length,nNever=rows.filter(r=>r.never).length,nNo=rows.filter(r=>r.noAcc).length,withAcc=rows.length-nNo;
+ const F={all:r=>true,today:r=>!r.today&&!r.noAcc,never:r=>r.never||r.noAcc};
+ const list=rows.filter(F[lgF]).sort((a,b)=>(a.last?0:1)-(b.last?0:1)||String(b.last||'').localeCompare(String(a.last||''))||a.s.name.localeCompare(b.s.name));
+ const evs=logs.filter(l=>!lgWho||l.uid===lgWho).slice(0,300);
+ el.innerHTML=`<div class="lgk"><div><b>${nToday}<small>/${withAcc}</small></b><span>vào web hôm nay</span></div><div><b>${rows.filter(r=>r.days>=5).length}</b><span>vào ≥5/7 ngày qua</span></div><div class="${nNever?'w':''}"><b>${nNever}</b><span>có tài khoản, chưa từng vào</span></div><div><b>${nNo}</b><span>chưa có tài khoản</span></div></div>
+ <div class="seg lgseg" id="lgTab"><button type="button" data-t="hs" aria-pressed="${lgTab==='hs'}">Theo học sinh</button><button type="button" data-t="nk" aria-pressed="${lgTab==='nk'}">Nhật ký</button></div>
+ ${lgTab==='hs'?`<div class="chips" id="lgF" style="margin:10px 0"><button type="button" class="chip" data-f="all" aria-pressed="${lgF==='all'}">Tất cả (${rows.length})</button><button type="button" class="chip" data-f="today" aria-pressed="${lgF==='today'}">Hôm nay chưa vào (${rows.filter(F.today).length})</button><button type="button" class="chip" data-f="never" aria-pressed="${lgF==='never'}">Chưa từng vào (${nNever+nNo})</button></div>
+  <div class="lgl">${list.map(r=>`<button type="button" class="lgr" data-u="${esc(r.s.uid||'')}"${r.s.uid?'':' disabled'}><span class="av" style="background:${avCol(r.s.id)}">${esc(initials(r.s.name))}</span><span class="x"><b>${esc(r.s.name)}</b><small>${r.noAcc?'Chưa có tài khoản':r.never?'Chưa đăng nhập lần nào'+(r.login?' · '+esc(r.login):''):`${esc(r.dev||'')}${r.login?' · '+esc(r.login):''}`}</small></span><span class="lgt${r.today?' on':''}">${r.noAcc||r.never?'—':`<b>${agoL(r.last)}</b><small>${r.days}/7 ngày</small>`}</span></button>`).join('')||'<p class="mute small" style="padding:10px;margin:0">Không có học sinh nào.</p>'}</div>`
+ :`<div class="row" style="margin:10px 0;align-items:center"><select id="lgWho" aria-label="Lọc theo người"><option value="">Tất cả mọi người</option>${[...new Set(logs.map(l=>l.uid))].map(u=>[u,lgName(u,ov)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([u,n])=>`<option value="${esc(u)}"${u===lgWho?' selected':''}>${esc(n)}</option>`).join('')}</select><button type="button" class="btn sm" id="lgXls" style="flex:0 0 auto">Tải Excel</button></div>
+  <div class="lgl">${evs.length?evs.map((l,i)=>{const d=ymd(new Date(l.at)),pd2=i&&ymd(new Date(evs[i-1].at));return`${d!==pd2?`<div class="lgd">${DOW[new Date(l.at).getDay()]}, ${dmy(d)}</div>`:''}<div class="lge"><span class="ic">${(LG_K[l.kind]||LG_K.open)[0]}</span><span class="x"><b>${esc(lgName(l.uid,ov))}</b><small>${(LG_K[l.kind]||LG_K.open)[1]} · ${esc(l.device||'')}</small></span><span class="tm">${tFull(l.at).split(' · ')[0]}</span></div>`}).join(''):'<p class="mute small" style="padding:10px;margin:0">Chưa có dữ liệu trong 30 ngày qua.</p>'}</div>`}
+ <p class="small mute" style="margin:10px 0 0">Ghi từ lúc cập nhật bản này, giữ 30 ngày gần nhất. Web chỉ ghi giờ và loại thiết bị, không ghi vị trí hay địa chỉ IP.</p>`;
+ el.querySelector('#lgTab').onclick=e=>{const b=e.target.closest('[data-t]');if(b){lgTab=b.dataset.t;drawLogins(el)}};
+ const f=el.querySelector('#lgF');if(f)f.onclick=e=>{const b=e.target.closest('[data-f]');if(b){lgF=b.dataset.f;drawLogins(el)}};
+ el.querySelectorAll('.lgr[data-u]').forEach(b=>b.onclick=()=>{if(!b.dataset.u)return;lgWho=b.dataset.u;lgTab='nk';drawLogins(el)});
+ const w=el.querySelector('#lgWho');if(w)w.onchange=()=>{lgWho=w.value;drawLogins(el)};
+ const x=el.querySelector('#lgXls');if(x)x.onclick=()=>saveBook('Lich su dang nhap '+(cfg().className||''),[{name:'Nhật ký',aoa:[['Thời gian','Người dùng','Hoạt động','Thiết bị'],...logs.filter(l=>!lgWho||l.uid===lgWho).map(l=>[new Date(l.at).toLocaleString('vi-VN'),lgName(l.uid,ov),(LG_K[l.kind]||LG_K.open)[1],l.device||''])],w:[20,28,16,34]},
+  {name:'Theo học sinh',aoa:[['Họ tên','Tên đăng nhập','Lần cuối vào web','Số ngày vào (7 ngày)','Thiết bị gần nhất'],...rows.map(r=>[r.s.name,r.login,r.noAcc?'Chưa có tài khoản':r.last?new Date(r.last).toLocaleString('vi-VN'):'Chưa đăng nhập',r.days,r.dev])],w:[28,18,22,12,30]}])}
+let lgClean=false;
+function renderLgCard(){const el=$('lgCard');if(!el)return;el.hidden=!isGV();if(!isGV()||lgClean||!navigator.onLine||!sb)return;lgClean=true;
+ sb.from('login_log').delete().lt('at',new Date(Date.now()-31*864e5).toISOString()).then(()=>{},()=>{})}
+
+$('lgBtn').onclick=openLogins;
 /* ---------- boot ---------- */
 $('aDate').value=ymd(new Date());aSes=new Date().getHours()>=12?'c':'s';
 route();
@@ -3164,14 +3225,15 @@ $('fAuth').onsubmit=async e=>{e.preventDefault();const raw=$('auUser').value.tri
  $('auGo').disabled=true;
  try{const r=authMode==='up'?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
   if(r.error){auFails++;throw r.error}
+  if(r.data&&r.data.session)await Promise.race([logIn('login'),new Promise(z=>setTimeout(z,1500))]);
   if(authMode==='up'&&!r.data.session){$('auErr').textContent=raw.includes('@')?'Đã tạo tài khoản — mở email để xác nhận rồi đăng nhập.':'Máy chủ đang bật “Confirm email”. Giáo viên cần tắt mục này trong Supabase (xem hướng dẫn).';return}
   location.reload()}
  catch(err){const m=String(err?.message||'');$('auErr').textContent=/invalid login/i.test(m)?'Sai tên đăng nhập hoặc mật khẩu.':/already registered|already been registered|exists/i.test(m)?'Tên đăng nhập hoặc email này đã có người dùng.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Mật khẩu quá ngắn hoặc quá dễ đoán.':/email.*invalid|invalid.*email/i.test(m)?'Máy chủ không chấp nhận địa chỉ này. Hãy dùng email thật, hoặc nhờ giáo viên sửa USERNAME_DOMAIN trong config.js.':/fetch|network/i.test(m)?'Không kết nối được máy chủ.':'Lỗi: '+m}
  finally{$('auGo').disabled=false;genCap()}};
 $('outBtn').onclick=()=>openSheet('Đăng xuất?',el=>{el.innerHTML=`<p style="margin:0">${outbox.length?`<b>Còn ${outbox.length} thay đổi chưa gửi lên máy chủ.</b> Nếu đăng xuất bây giờ, các thay đổi này sẽ mất. `:''}Dữ liệu lưu tạm trên máy này sẽ được xóa.</p><button class="btn pri wide" id="outGo">Đăng xuất</button>`;
- $('outGo').onclick=async()=>{try{await sb.auth.signOut()}catch{}['snc-mirror','snc-outbox','snc-me','snc-user','snc-owner','snc-seen','snc-rm'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});await idb('del','mirror',null,'kv');location.reload()}});
+ $('outGo').onclick=async()=>{try{await Promise.race([logIn('logout'),new Promise(z=>setTimeout(z,1200))]);await sb.auth.signOut()}catch{}['snc-mirror','snc-outbox','snc-me','snc-user','snc-owner','snc-seen','snc-rm'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});await idb('del','mirror',null,'kv');location.reload()}});
 $('pwBtn').onclick=()=>openSheet('Đổi mật khẩu',el=>{el.innerHTML=`<div><label class="f" for="npw">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="npw" type="password" autocomplete="new-password" minlength="6"></div><p class="small" id="npwErr" style="margin:0;color:var(--bad)"></p><button class="btn pri wide" id="npwGo">Lưu mật khẩu</button>`;
- $('npwGo').onclick=async()=>{const v=$('npw').value;if(v.length<6){$('npwErr').textContent='Mật khẩu quá ngắn.';return}const{error}=await sb.auth.updateUser({password:v});if(error){$('npwErr').textContent='Không đổi được: '+error.message;return}closeSheet();toast('Đã đổi mật khẩu')}});
+ $('npwGo').onclick=async()=>{const v=$('npw').value;if(v.length<6){$('npwErr').textContent='Mật khẩu quá ngắn.';return}const{error}=await sb.auth.updateUser({password:v});if(error){$('npwErr').textContent='Không đổi được: '+error.message;return}logIn('pwchange');closeSheet();toast('Đã đổi mật khẩu')}});
 function resetPw(target,name){if(!target)return;openSheet('Đặt lại mật khẩu',el=>{el.innerHTML=`<p style="margin:0">Đặt mật khẩu mới cho <b>${esc(name)}</b>, rồi báo cho em đó. Em có thể tự đổi lại sau khi đăng nhập.</p><div><label class="f" for="rpw">Mật khẩu mới</label><input id="rpw" value="${String(Math.floor(100000+Math.random()*900000))}" autocomplete="off"></div><p class="small" id="rpwErr" style="margin:0;color:var(--bad)"></p><button class="btn pri wide" id="rpwGo">Đặt lại</button>`;
  $('rpwGo').onclick=async()=>{const v=$('rpw').value.trim();if(v.length<6){$('rpwErr').textContent='Ít nhất 6 ký tự.';return}const{error}=await sb.rpc('reset_password',{target,new_password:v});if(error){$('rpwErr').textContent='Không đặt lại được: '+error.message;return}closeSheet();toast(`Đã đặt mật khẩu mới cho ${last(name)}: ${v}`,null,9000)}})}
 
@@ -3210,7 +3272,7 @@ async function startApp(u,online){
  if(navigator.onLine){try{const{data,error}=await sb.from('teachers').select('user_id').eq('user_id',session.user.id).maybeSingle();if(!error)tch=!!data}catch{}}
  const u={id:session.user.id,login:loginOf(session.user.email),teacher:tch};ls.set('snc-user',u);const mustPw=!!(session.user.user_metadata&&session.user.user_metadata.must_change)&&!tch;
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&navigator.onLine)location.reload()});
- startApp(u,navigator.onLine);if(mustPw&&navigator.onLine)setTimeout(pwGate,400);
+ startApp(u,navigator.onLine);if(mustPw&&navigator.onLine)setTimeout(pwGate,400);setTimeout(()=>logOpen(u.id),2500);
 })();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
