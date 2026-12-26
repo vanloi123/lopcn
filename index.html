@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sổ chủ nhiệm</title>
+<title>Lớp chủ nhiệm</title>
 <meta name="theme-color" content="#F3052C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -65,7 +65,7 @@ body.locked .app,body.locked .bnav{display:none}
 <div class="auth" id="auth" hidden><div class="abox">
  <button type="button" class="btn sm ghost" id="auX" aria-label="Đóng">Đóng</button>
  <div class="mark" aria-hidden="true">S</div>
- <div><h1 id="authTitle">Sổ chủ nhiệm</h1><p class="mute" style="margin:6px 0 0" id="authSub">Đăng nhập để vào lớp của bạn.</p></div>
+ <div><h1 id="authTitle">Lớp 11B2 | 2026-2027</h1><p class="mute" style="margin:6px 0 0" id="authSub">Đăng nhập để vào lớp của bạn.</p></div>
  <div class="seg" id="authTab" role="group" aria-label="Đăng nhập hoặc tạo tài khoản"><button type="button" data-t="in" aria-pressed="true">Đăng nhập</button><button type="button" data-t="up" aria-pressed="false">Tạo tài khoản</button></div>
  <form id="fAuth" class="grid" style="gap:12px">
   <div><label class="f" for="auUser" id="auUserL">Tên đăng nhập</label><input id="auUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
@@ -1339,6 +1339,7 @@ details.sced .ibopt{background:var(--bg)}
 .lgd{position:sticky;top:-4px;background:var(--bg);font-size:12px;font-weight:800;color:var(--mute);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
 .lge .ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--soft);font-size:15px}.lge .tm{flex:none;font-size:12.5px;font-weight:700;color:var(--mute)}
 </style>
+<style id="cl2css">.wk.two{gap:6px}.wk.two .wkd{flex:1;display:flex;gap:2px}.wk.two i{flex:1}.clses{margin-bottom:12px}.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--pri2);font-weight:700;cursor:pointer;text-decoration:underline}</style>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -1478,7 +1479,7 @@ function badges(){const ts=arr('tasks'),g=myGroup(),me=meId(),today=ymd(new Date
  const b={};b['hop-thu']=ibCount();b['nhiem-vu']=isGV()?ts.filter(t=>t.status==='submitted').length:ts.filter(t=>(t.status==='todo'||t.status==='redo')&&mine(t)).length;
  const seen=ls.get('snc-seen',0);b['trao-doi']=arr('messages').filter(m=>m.at>seen&&m.by!==meName()).length;
  b['si-so']=(canLead()&&new Date().getDay()!==0&&!M('attendance')[attId(today,curSes())])?'!':0;
- {const rc=arr('roomclean');if(isGV())b['ky-tuc-xa']=rc.filter(c=>c.status==='submitted').length;else{const mr=meStu()?.room,c=mr&&M('rooms')[mr]&&confirmed()?M('roomclean')[today+'_'+mr]:null;b['ky-tuc-xa']=mr&&M('rooms')[mr]&&confirmed()&&(!c||c.status==='todo'||c.status==='redo')&&(cleanTurn(mr,today)?.id===me||leaderRooms().some(x=>x.id===mr)||c?.status==='redo')?'!':0}}
+ {const rc=arr('roomclean');if(isGV())b['ky-tuc-xa']=rc.filter(c=>c.status==='submitted').length;else{const mr=meStu()?.room,okR=mr&&M('rooms')[mr]&&confirmed();b['ky-tuc-xa']=okR&&cDue().some(x=>{const c=M('roomclean')[cId(today,mr,x)];return(!c||c.status==='todo'||c.status==='redo')&&(cleanTurn(mr,today,x)?.id===me||leaderRooms().some(y=>y.id===mr)||c?.status==='redo')})?'!':0}}
  return b}
 function renderNav(){const b=badges(),cnt=k=>b[k]?`<span class="cnt">${b[k]}</span>`:'';
  const GRP=isGV()?{'hom-nay':'Lớp học','ky-tuc-xa':'Nội trú & nề nếp','trao-doi':'Kết nối','hoc-sinh':'Quản lý'}:{'hom-nay':'Hằng ngày','thi-dua':'Lớp mình','cai-dat':'Cá nhân'};
@@ -2343,15 +2344,20 @@ const CRATE={tot:['Tốt','b-ok'],kha:['Khá','b-sub'],tb:['Trung bình','b-todo
 const CST={todo:['Chưa gửi ảnh','b-todo'],submitted:['Chờ duyệt','b-sub'],approved:['Đã duyệt','b-ok'],redo:['Cần dọn lại','b-redo']};
 const canClean=rid=>isGV()||(confirmed()&&!!meId()&&(meStu()?.room===rid||leaderRooms().some(r=>r.id===rid)));
 const dayNo=ds=>Math.round(pd(ds).getTime()/864e5);
-function cleanTurn(rid,ds){const ms=members(rid).sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi'));return ms.length?ms[((dayNo(ds)%ms.length)+ms.length)%ms.length]:null}
-function pickClean(rid,ds){const id=ds+'_'+rid;if(!M('roomclean')[id])put('roomclean',id,{date:ds,room:rid,photos:[],status:'todo',note:''},{silent:true});commit();pickPhotos(id,'roomclean')}
-function weekStrip(rid,ds){const d0=pd(ds);let s='';for(let i=6;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);const c=M('roomclean')[ymd(d)+'_'+rid],st=c?.status;s+=`<i class="${st==='approved'?'a':st==='submitted'?'s':st==='redo'?'r':''}" title="${DOW[d.getDay()]} ${dmy(ymd(d))}: ${(CST[st]||CST.todo)[0]}"></i>`}return`<div><div class="small mute" style="margin-bottom:4px">7 ngày gần nhất</div><div class="wk" aria-label="7 ngày gần nhất">${s}</div></div>`}
-function cleanCard(r,ds,showDate){const id=ds+'_'+r.id,c=M('roomclean')[id]||{},st=c.status||'todo',[sl,sc]=st==='approved'&&c.rating?[CST.approved[0]+' · '+CRATE[c.rating]?.[0],CST.approved[1]]:(CST[st]||CST.todo),ph=c.photos||[],turn=cleanTurn(r.id,ds),mine=meStu()?.room===r.id||leaderRooms().some(x=>x.id===r.id),can=!isGV()&&canClean(r.id)&&st!=='approved';
- return`<div class="cc${mine?' me':''}"><div class="rh"><div><h3>${esc(roomName(r.id))}${showDate?` <span class="small mute">· ${DOW[pd(ds).getDay()]} ${dmy(ds)}</span>`:''}</h3>${turn?`<span class="turn">${ic('broom',14)}Lượt trực: ${esc(last(turn.name))}${turn.id===meId()?' (bạn)':''}</span>`:'<span class="small mute">Phòng chưa có ai</span>'}</div><span class="badge ${sc}">${esc(sl)}</span></div>
+const cl2=()=>+cfg().cleanSes!==1;
+const cId=(ds,rid,ses)=>ds+'_'+rid+(ses==='c'&&cl2()?'_c':'');
+const cSesName=s=>s==='c'?'ca chiều':'ca sáng';
+const cDue=()=>!cl2()?['s']:(new Date().getHours()>=12?['s','c']:['s']);
+let clSes=new Date().getHours()>=12?'c':'s';
+function cleanTurn(rid,ds,ses){const ms=members(rid).sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi'));if(!ms.length)return null;const k=cl2()?dayNo(ds)*2+(ses==='c'?1:0):dayNo(ds);return ms[((k%ms.length)+ms.length)%ms.length]}
+function pickClean(rid,ds,ses){ses=cl2()?(ses||clSes):'s';const id=cId(ds,rid,ses);if(!M('roomclean')[id])put('roomclean',id,{date:ds,room:rid,ses,photos:[],status:'todo',note:''},{silent:true});commit();pickPhotos(id,'roomclean')}
+function weekStrip(rid,ds){const d0=pd(ds),ss=cl2()?['s','c']:['s'];let s='';for(let i=6;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);s+=`<span class="wkd">${ss.map(x=>{const c=M('roomclean')[cId(ymd(d),rid,x)],st=c?.status;return`<i class="${st==='approved'?'a':st==='submitted'?'s':st==='redo'?'r':''}" title="${DOW[d.getDay()]} ${dmy(ymd(d))}${cl2()?' · '+cSesName(x):''}: ${(CST[st]||CST.todo)[0]}"></i>`}).join('')}</span>`}return`<div><div class="small mute" style="margin-bottom:4px">7 ngày gần nhất${cl2()?' (mỗi ngày: sáng · chiều)':''}</div><div class="wk${cl2()?' two':''}" aria-label="7 ngày gần nhất">${s}</div></div>`}
+function cleanCard(r,ds,showDate,ses){ses=cl2()?(ses||clSes):'s';const id=cId(ds,r.id,ses),c=M('roomclean')[id]||{},st=c.status||'todo',[sl,sc]=st==='approved'&&c.rating?[CST.approved[0]+' · '+CRATE[c.rating]?.[0],CST.approved[1]]:(CST[st]||CST.todo),ph=c.photos||[],turn=cleanTurn(r.id,ds,ses),mine=meStu()?.room===r.id||leaderRooms().some(x=>x.id===r.id),can=!isGV()&&canClean(r.id)&&st!=='approved';
+ return`<div class="cc${mine?' me':''}"><div class="rh"><div><h3>${esc(roomName(r.id))}${showDate?` <span class="small mute">· ${cl2()?cSesName(ses)+' ':''}${DOW[pd(ds).getDay()]} ${dmy(ds)}</span>`:''}</h3>${turn?`<span class="turn">${ic('broom',14)}Lượt trực: ${esc(last(turn.name))}${turn.id===meId()?' (bạn)':''}</span>`:'<span class="small mute">Phòng chưa có ai</span>'}</div><span class="badge ${sc}">${esc(sl)}</span></div>
  ${ph.length?`<div class="thumbs">${ph.map(photoHTML).join('')}</div>`:`<div class="empty" style="padding:14px">${can?'Dọn xong, chụp ảnh giường, sàn và nhà vệ sinh để gửi.':'Chưa có ảnh.'}</div>`}
  ${c.note?`<div class="small"><b>Ghi chú:</b> ${esc(c.note)}</div>`:''}${st==='redo'&&c.review?`<div class="small" style="color:var(--bad)"><b>Giáo viên:</b> ${esc(c.review)}</div>`:''}
  ${showDate?'':weekStrip(r.id,ds)}
- <div class="acts">${can?`<button class="btn sm pri" data-cpic="${esc(r.id)}|${ds}">${ic('cam',16)}${ph.length?'Thêm ảnh':'Chụp ảnh dọn phòng'}</button>${ph.length||c.date?`<button class="btn sm" data-cnote="${esc(id)}">Ghi chú</button>`:''}`:''}
+ <div class="acts">${can?`<button class="btn sm pri" data-cpic="${esc(r.id)}|${ds}|${ses}">${ic('cam',16)}${ph.length?'Thêm ảnh':'Chụp ảnh dọn phòng'}</button>${ph.length||c.date?`<button class="btn sm" data-cnote="${esc(id)}">Ghi chú</button>`:''}`:''}
  ${isGV()&&st==='submitted'?`<button class="btn sm pri" data-cok="${esc(id)}|tot">${ic('ok',16)}Tốt</button><button class="btn sm" data-cok="${esc(id)}|kha">Khá</button><button class="btn sm" data-cok="${esc(id)}|tb">Trung bình</button><button class="btn sm bad" data-credo="${esc(id)}">Dọn lại</button>`:''}
  ${isGV()&&st==='approved'?`<button class="btn sm ghost" data-cundo="${esc(id)}">Bỏ duyệt</button>`:''}</div>
  ${c.at&&ph.length?`<div class="small mute">Gửi bởi ${esc(String(c.by||'').split(' · ')[0])} · ${new Date(c.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</div>`:''}</div>`}
@@ -2359,13 +2365,18 @@ function renderClean(ds){const rs=rooms();
  if(!rs.length){$('kxClean').innerHTML=`<div class="empty">Chưa có phòng nào. ${isGV()?'Vào “Phòng ở” để thêm phòng và xếp học sinh.':'Giáo viên sẽ thêm phòng.'}</div>`;return}
  const mineIds=new Set([meStu()?.room,...leaderRooms().map(r=>r.id)].filter(Boolean));
  const list=isGV()?rs:[...rs].sort((a,b)=>mineIds.has(b.id)-mineIds.has(a.id));
- const day=rs.map(r=>M('roomclean')[ds+'_'+r.id]),sent=day.filter(c=>c&&(c.photos||[]).length).length,ok=day.filter(c=>c?.status==='approved').length;
- const pend=isGV()?arr('roomclean').filter(c=>c.status==='submitted'&&c.date!==ds&&M('rooms')[c.room]).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
- $('kxClean').innerHTML=`<p class="small" style="margin:0 0 12px"><b>${sent}/${rs.length}</b> phòng đã gửi ảnh · <b>${ok}</b> đã duyệt${isGV()?' · chạm ảnh để xem lớn':''}</p>`+
-  (pend.length?`<h3 style="margin:4px 0 10px">Ngày khác đang chờ duyệt (${pend.length})</h3><div class="cgrid" style="margin-bottom:18px">${pend.slice(0,12).map(c=>cleanCard(M('rooms')[c.room]&&{id:c.room,...M('rooms')[c.room]},c.date,true)).join('')}</div><h3 style="margin:0 0 10px">${dmy(ds)}</h3>`:'')+
-  `<div class="cgrid">${list.map(r=>cleanCard(r,ds,false)).join('')}</div>`}
+ if(!cl2())clSes='s';const stat=x=>{const day=rs.map(r=>M('roomclean')[cId(ds,r.id,x)]);return{sent:day.filter(c=>c&&(c.photos||[]).length).length,ok:day.filter(c=>c?.status==='approved').length,wait:day.filter(c=>c?.status==='submitted').length}};
+ const sesOf=c=>c.ses==='c'||String(c.id).endsWith('_c')?'c':'s';
+ const pend=isGV()?arr('roomclean').filter(c=>c.status==='submitted'&&M('rooms')[c.room]&&(c.date!==ds||sesOf(c)!==clSes)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||sesOf(b).localeCompare(sesOf(a))):[];
+ const S=stat(clSes);
+ $('kxClean').innerHTML=(cl2()?`<div class="ses2 clses" id="clSes">${[['s','☀️','Dọn phòng ca sáng','#F2A100'],['c','🌤️','Dọn phòng ca chiều','#0B7FCC']].map(([k,e,l,col])=>{const x=stat(k);return`<button type="button" data-cs="${k}" style="--c:${col}" aria-pressed="${clSes===k}"><span class="e">${e}</span><span class="x"><b>${l}</b><small>${x.sent}/${rs.length} phòng đã gửi · ${x.ok} đã duyệt</small></span>${x.wait&&isGV()?`<span class="st no">${x.wait} chờ duyệt</span>`:x.sent===rs.length?'<span class="st ok">Đủ</span>':''}</button>`}).join('')}</div>`:'')+
+  `<p class="small" style="margin:0 0 12px"><b>${S.sent}/${rs.length}</b> phòng đã gửi ảnh${cl2()?' '+cSesName(clSes):''} · <b>${S.ok}</b> đã duyệt${isGV()?' · chạm ảnh để xem lớn':''}${isGV()?` · <button type="button" class="linkbtn" id="clCfg">${cl2()?'Đang dọn 2 ca/ngày':'Đang dọn 1 lần/ngày'} — đổi</button>`:''}</p>`+
+  (pend.length?`<h3 style="margin:4px 0 10px">Ca khác đang chờ duyệt (${pend.length})</h3><div class="cgrid" style="margin-bottom:18px">${pend.slice(0,12).map(c=>cleanCard(M('rooms')[c.room]&&{id:c.room,...M('rooms')[c.room]},c.date,true,sesOf(c))).join('')}</div><h3 style="margin:0 0 10px">${cl2()?(clSes==='c'?'Ca chiều ':'Ca sáng '):''}${dmy(ds)}</h3>`:'')+
+  `<div class="cgrid">${list.map(r=>cleanCard(r,ds,false,clSes)).join('')}</div>`}
 $('kxClean').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.cpic){const[rid,ds]=b.dataset.cpic.split('|');pickClean(rid,ds)}
+ if(b.dataset.cs){clSes=b.dataset.cs;renderKtx();return}
+ if(b.id==='clCfg'){openSheet('Số lần dọn phòng mỗi ngày',el=>{el.innerHTML=`<div class="accl"><button type="button" data-n="2"${cl2()?' style="outline:2px solid var(--pri)"':''}><span style="font-size:20px">☀️🌤️</span><span>2 ca: sáng và chiều</span></button><button type="button" data-n="1"${cl2()?'':' style="outline:2px solid var(--pri)"'}><span style="font-size:20px">📅</span><span>1 lần mỗi ngày</span></button></div><p class="small mute" style="margin:10px 0 0">Mỗi ca có một bạn đến lượt trực và một báo cáo ảnh riêng để giáo viên duyệt.</p>`;el.querySelector('.accl').onclick=e2=>{const x=e2.target.closest('[data-n]');if(!x)return;put('config','main',{...stripCfg(cfg()),cleanSes:+x.dataset.n});closeSheet();toast(x.dataset.n==='2'?'Đã chuyển sang dọn phòng 2 ca':'Đã chuyển sang dọn phòng 1 lần/ngày')}});return}
+ if(b.dataset.cpic){const[rid,ds,ses]=b.dataset.cpic.split('|');pickClean(rid,ds,ses)}
  if(b.dataset.cok){const[id,k]=b.dataset.cok.split('|'),c=M('roomclean')[id];const prev=put('roomclean',id,{...c,status:'approved',rating:k,review:''});toast(`Đã duyệt ${roomName(c.room)}: ${CRATE[k][0]}`,()=>restore('roomclean',id,prev))}
  if(b.dataset.cundo){const id=b.dataset.cundo,c=M('roomclean')[id];put('roomclean',id,{...c,status:'submitted',rating:''});toast('Đã bỏ duyệt')}
  if(b.dataset.credo){const id=b.dataset.credo,c=M('roomclean')[id];openSheet('Yêu cầu dọn lại',el=>{el.innerHTML=`<p style="margin:0">${esc(roomName(c.room))} · ${dmy(c.date)}</p><div><label class="f" for="crTxt">Lý do (học sinh sẽ thấy)</label><textarea id="crTxt">Phòng chưa gọn, dọn lại và chụp ảnh gửi lại.</textarea></div><div class="chips">${['Giường chưa gọn','Sàn còn rác','Nhà vệ sinh chưa sạch','Ảnh chưa rõ','Thiếu ảnh'].map(x=>`<button class="chip" data-r="${x}">${x}</button>`).join('')}</div><button class="btn pri wide" id="crGo">Gửi yêu cầu</button>`;
@@ -2398,11 +2409,11 @@ function todoItems(){
    if(st==='approved')items.push({done:1,ic:'ok',t:'Trực nhật hôm nay đã được duyệt',s:'Cảm ơn '+myUnit()+'!'});
    else if(st==='submitted')items.push({done:1,ic:'ok',t:'Đã nộp ảnh trực nhật',s:'Đang chờ giáo viên duyệt'});
    else items.push({hot:1,ic:'broom',t:`${myUnit()} của bạn trực nhật hôm nay`,s:st==='redo'?'Giáo viên yêu cầu chụp lại: '+(t.review||''):'Làm xong hãy chụp ảnh lớp để nộp minh chứng',btn:'Chụp ảnh',fn:()=>{const tid=ensureDutyTask(today);commit();pickPhotos(tid)}})}
-  {const myRoom=meStu()?.room,r=myRoom&&M('rooms')[myRoom];if(r&&confirmed()){const c=M('roomclean')[today+'_'+myRoom],st=c?.status,turn=cleanTurn(myRoom,today),lead=leaderRooms().some(x=>x.id===myRoom);
-   if(st==='approved')items.push({done:1,ic:'ok',t:`Ảnh dọn phòng ${roomName(myRoom)} đã được duyệt`,s:c.rating?'Đánh giá: '+CRATE[c.rating][0]:'Cảm ơn cả phòng!'});
-   else if(st==='submitted')items.push({done:1,ic:'ok',t:`Đã gửi ảnh dọn phòng ${roomName(myRoom)}`,s:'Đang chờ giáo viên duyệt'});
-   else if(turn?.id===meId()||lead||st==='redo')items.push({hot:1,ic:'bed',t:st==='redo'?`Phòng ${roomName(myRoom)} cần dọn lại`:turn?.id===meId()?`Hôm nay bạn trực ${roomName(myRoom)}`:`${roomName(myRoom)} chưa gửi ảnh dọn phòng`,s:st==='redo'?'Giáo viên: '+(c.review||''):turn&&turn.id!==meId()?'Lượt trực hôm nay: '+turn.name:'Dọn xong, chụp ảnh phòng để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today)});
-   else items.push({ic:'bed',t:`${roomName(myRoom)} chưa gửi ảnh dọn phòng hôm nay`,s:turn?'Lượt trực: '+turn.name+' — bạn cũng có thể chụp gửi':'Dọn xong, chụp ảnh để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today)})}}
+  {const myRoom=meStu()?.room,r=myRoom&&M('rooms')[myRoom];if(r&&confirmed())cDue().forEach(ses=>{const c=M('roomclean')[cId(today,myRoom,ses)],st=c?.status,turn=cleanTurn(myRoom,today,ses),lead=leaderRooms().some(x=>x.id===myRoom),sn=cl2()?' '+cSesName(ses):'',hn=cl2()?cSesName(ses):'hôm nay';
+   if(st==='approved')items.push({done:1,ic:'ok',t:`Ảnh dọn phòng${sn} ${roomName(myRoom)} đã được duyệt`,s:c.rating?'Đánh giá: '+CRATE[c.rating][0]:'Cảm ơn cả phòng!'});
+   else if(st==='submitted')items.push({done:1,ic:'ok',t:`Đã gửi ảnh dọn phòng${sn} ${roomName(myRoom)}`,s:'Đang chờ giáo viên duyệt'});
+   else if(turn?.id===meId()||lead||st==='redo')items.push({hot:1,ic:'bed',t:st==='redo'?`Phòng ${roomName(myRoom)} cần dọn lại${sn}`:turn?.id===meId()?`Bạn trực ${roomName(myRoom)} ${hn}`:`${roomName(myRoom)} chưa gửi ảnh dọn phòng${sn}`,s:st==='redo'?'Giáo viên: '+(c.review||''):turn&&turn.id!==meId()?'Lượt trực: '+turn.name:'Dọn xong, chụp ảnh phòng để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today,ses)});
+   else items.push({ic:'bed',t:`${roomName(myRoom)} chưa gửi ảnh dọn phòng ${hn}`,s:turn?'Lượt trực: '+turn.name+' — bạn cũng có thể chụp gửi':'Dọn xong, chụp ảnh để gửi giáo viên',btn:'Chụp ảnh',fn:()=>pickClean(myRoom,today,ses)})})}
   leaderRooms().forEach(r=>{if(!M('dorm')[today+'_'+r.id])items.push({hot:1,ic:'bed',t:`Điểm danh tối phòng ${r.name}`,s:'Chọn bạn về nhà hoặc vắng — mặc định cả phòng có mặt',btn:'Điểm danh',fn:()=>openNight(today)});else items.push({done:1,ic:'ok',t:`Đã điểm danh tối phòng ${r.name}`,s:'Cảm ơn trưởng phòng!'})});
   if(canLead()&&wd)dueSes().forEach(x=>items.push({hot:1,ic:'users',t:'Báo cáo sĩ số '+(twoS()?'ca '+sesName(x):'hôm nay'),s:'Chỉ cần chọn bạn vắng hoặc đi trễ',btn:'Báo cáo',fn:()=>{aSes=x;aDirty=false;sesPick=true;location.hash='si-so'}}));
   if(ibCount())items.push({hot:1,ic:'mail',t:'Cô/thầy đã trả lời thư của bạn',s:'Chỉ bạn xem được',btn:'Đọc thư',fn:()=>location.hash='hop-thu'});
@@ -2474,7 +2485,7 @@ function renderToday(){
  $('hPod').innerHTML=`<div class="hsh" style="--c:#F2A100"><span class="si">${ic('trophy',18)}</span><h3>Thi đua tuần này</h3><a href="#thi-dua">Chi tiết →</a></div>`+
   (sc.some(x=>x.v)?`<div class="pod">${[1,0,2].map(k=>{const x=t3[k];if(!x)return'<div></div>';const hgt=[96,74,58][k];return`<div><div class="n">Tổ ${x.g}${s&&+s.group===x.g?' (bạn)':''}</div><div class="s">${x.v>0?'+':''}${x.v} điểm</div><div class="p" style="height:${hgt}px;background:linear-gradient(180deg,${PC[k]},color-mix(in srgb,${PC[k]} 70%,#000))">${k+1}</div></div>`}).join('')}</div>`:'<p class="small mute" style="margin:0">Chưa có điểm thi đua tuần này.</p>');
  /* teacher: quick approve */
- const pend=[...ts.filter(t=>t.status==='submitted').map(t=>({k:'t',id:t.id,t:t.title,s:toLabel(t.to),ph:photosOf(t)})),...arr('roomclean').filter(x=>x.status==='submitted'&&M('rooms')[x.room]).map(x=>({k:'c',id:x.id,t:'Dọn phòng '+roomName(x.room),s:dmy(x.date),ph:photosOf(x)}))];
+ const pend=[...ts.filter(t=>t.status==='submitted').map(t=>({k:'t',id:t.id,t:t.title,s:toLabel(t.to),ph:photosOf(t)})),...arr('roomclean').filter(x=>x.status==='submitted'&&M('rooms')[x.room]).map(x=>({k:'c',id:x.id,t:'Dọn phòng '+roomName(x.room),s:(cl2()?(x.ses==='c'||String(x.id).endsWith('_c')?'Ca chiều ':'Ca sáng '):'')+dmy(x.date),ph:photosOf(x)}))];
  $('hApprove').hidden=!gv||!pend.length;
  if(gv&&pend.length)$('hApprove').innerHTML=`<div class="hsh" style="--c:#00A38D"><span class="si">${ic('cam',18)}</span><h3>Duyệt nhanh (${pend.length})</h3><a href="#nhiem-vu" onclick="return true">Tất cả →</a></div><div class="apv">${pend.slice(0,4).map(x=>{const u=x.ph[0]?imgSrc(x.ph[0]):'';return`<div class="it">${u?`<img src="${esc(u)}" alt="" data-zoom="${esc(u)}">`:'<span class="noimg"></span>'}<div class="tx"><b>${esc(x.t)}</b><span>${esc(x.s)} · ${x.ph.length} ảnh</span></div><div class="ac">${x.k==='t'?`<button class="btn sm pri" data-hok="${esc(x.id)}">Duyệt</button><button class="btn sm" data-hredo="${esc(x.id)}">Làm lại</button>`:`<button class="btn sm pri" data-hcok="${esc(x.id)}">Tốt</button><button class="btn sm" data-hcok2="${esc(x.id)}">Khá</button>`}</div></div>`}).join('')}</div>`;
  /* teacher: alerts */
